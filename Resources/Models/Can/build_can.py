@@ -95,7 +95,7 @@ def label_image(width=2048, height=840):
     text = "VIBE"
     text_w = (len(text) * 6 - 1) * cell
     top = int(height * 0.86)
-    for centre in (0.25, 0.75):
+    for centre in (0.335, 0.835):  # 0.835 faces the preview camera
         x0 = int(centre * width) - text_w // 2
         for k, ch in enumerate(text):
             for row, bits in enumerate(GLYPHS[ch]):
