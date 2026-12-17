@@ -18,7 +18,14 @@ trap 'rm -f "$certificate"' EXIT
 printf %s "$BUILD_CERTIFICATE_BASE64" | base64 -D > "$certificate"
 security import "$certificate" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security -k "$keychain"
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
-security find-identity -v -p codesigning "$keychain" | grep -Fq "\"$DEVELOPER_ID\""
+# Xcode may also see older, identically named certificates on a persistent worker.
+identity=$(security find-identity -v -p codesigning "$keychain" |
+  awk -v name="\"$DEVELOPER_ID\"" 'index($0, name) {print $2}')
+if [[ ! "$identity" =~ ^[A-Fa-f0-9]{40}$ ]]; then
+  echo "Expected exactly one matching Developer ID identity in the imported P12" >&2
+  exit 1
+fi
+echo "DEVELOPER_ID=$identity" >> "$GITHUB_ENV"
 # Add only this job's identity to Xcode's search list and retain other workers' keychains.
 python3 - "$keychain" <<'PY'
 import shlex, subprocess, sys

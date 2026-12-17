@@ -28,6 +28,15 @@ jobs:
         run: |
           test "$GITHUB_REPOSITORY" = rxtech-lab/VibeHardware
           test "$GITHUB_REF" = refs/heads/main
+      - name: Require Sparkle configuration before submitting to Apple
+        env:
+          HAS_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY != '' }}
+          PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
+        run: |
+          if [[ "$HAS_PRIVATE_KEY" != true || ! "$PUBLIC_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then
+            echo "::error::Configure SPARKLE_PRIVATE_KEY and SPARKLE_PUBLIC_ED_KEY before releasing."
+            exit 1
+          fi
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
@@ -66,7 +75,6 @@ jobs:
       - name: Sign, notarize, staple and verify the Mac app and DMG
         env:
           DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          DEVELOPER_ID: ${{ secrets.SIGNING_CERTIFICATE_NAME }}
           NOTARY_PROFILE: vibehardware
         run: ./scripts/release-mac.sh
       - name: Remove the signing identity and notary credentials
@@ -105,6 +113,12 @@ jobs:
           test -s release/VibeHardware.dmg
           test -s release/appcast.xml
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          # An existing tag would override --target, even if main is unchanged.
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$TAG" <<< "$refs"; then
+            echo "::error::Tag $TAG already exists. Select a newer release version."
+            exit 1
+          fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "VibeHardware $TAG" --generate-notes --latest \
             release/VibeHardware.dmg release/appcast.xml
