@@ -8,7 +8,7 @@ struct ChatWindow: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let agent = chat.agent {
+            if chat.agent != nil || studio.live.isLocal {
                 ZStack(alignment: .bottom) {
                     if chat.messages.isEmpty {
                         GeometryReader { proxy in
@@ -20,17 +20,24 @@ struct ChatWindow: View {
                         .padding(.top, 52)
                         .padding(.bottom, composerHeight)
                     } else {
-                        Conversation(chat: chat, bottomInset: composerHeight).id(ObjectIdentifier(agent))
+                        Conversation(chat: chat, bottomInset: composerHeight).id(chat.agent.map(ObjectIdentifier.init))
                     }
-                    composer(agent)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { composerHeight = $0 }
-                        .task(id: ObjectIdentifier(agent)) {
-                            await agent.refreshAvailableReasoningLevels()
-                            if !Task.isCancelled, let choice = chat.selected, agent.model != nil,
-                               chat.selectedModel?.displayName == agent.model {
-                                await chat.loadModels(for: choice)
-                            }
+                    Group {
+                        if studio.live.isLocal {
+                            VoiceControls(live: studio.live)
+                        } else if let agent = chat.agent {
+                            composer(agent)
                         }
+                    }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { composerHeight = $0 }
+                    .task(id: chat.agent.map(ObjectIdentifier.init)) {
+                        guard let agent = chat.agent else { return }
+                        await agent.refreshAvailableReasoningLevels()
+                        if !Task.isCancelled, let choice = chat.selected, agent.model != nil,
+                           chat.selectedModel?.displayName == agent.model {
+                            await chat.loadModels(for: choice)
+                        }
+                    }
                 }
             } else {
                 if !chat.messages.isEmpty { Conversation(chat: chat) }
@@ -137,21 +144,23 @@ struct ChatWindow: View {
                 .foregroundStyle(AgentTheme.standard.secondaryText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 340)
-            VStack(spacing: 6) {
-                ForEach(suggestions, id: \.self) { prompt in
-                    Button { chat.draft = prompt } label: {
-                        HStack {
-                            Text(prompt)
-                            Spacer()
-                            Image(systemName: "arrow.down.left").foregroundStyle(.secondary)
+            if !studio.live.isLocal {
+                VStack(spacing: 6) {
+                    ForEach(suggestions, id: \.self) { prompt in
+                        Button { chat.draft = prompt } label: {
+                            HStack {
+                                Text(prompt)
+                                Spacer()
+                                Image(systemName: "arrow.down.left").foregroundStyle(.secondary)
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            .background(AgentTheme.standard.toolChrome, in: .rect(cornerRadius: 10))
                         }
-                        .padding(.horizontal, 14).padding(.vertical, 10)
-                        .background(AgentTheme.standard.toolChrome, in: .rect(cornerRadius: 10))
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
+                .frame(maxWidth: 330).padding(.top, 8)
             }
-            .frame(maxWidth: 330).padding(.top, 8)
         }
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -182,19 +191,17 @@ struct ChatWindow: View {
             onMergeQueuedTurns: { agent.mergeQueuedTurns() }
         ) {
             HStack(spacing: 8) {
-                if !studio.live.isLocal {
-                    DictationButton(text: $chat.draft).buttonStyle(.plain).frame(width: 28, height: 28)
-                    if studio.live.status == nil {
-                        Button { studio.sheet = .voice } label: {
-                            Label("Voice Chat", systemImage: "waveform")
-                                .labelStyle(.iconOnly)
-                                .frame(width: 28, height: 28)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .help("Voice Chat — Talk to Codex and optionally share your 3D view")
-                        .accessibilityIdentifier("voiceChat")
+                DictationButton(text: $chat.draft).buttonStyle(.plain).frame(width: 28, height: 28)
+                if studio.live.status == nil {
+                    Button { studio.sheet = .voice } label: {
+                        Label("Voice Chat", systemImage: "waveform")
+                            .labelStyle(.iconOnly)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .help("Voice Chat — Talk to Codex and optionally share your 3D view")
+                    .accessibilityIdentifier("voiceChat")
                 }
                 Spacer(minLength: 0)
                 ChatModelControls(chat: chat, agent: agent).disabled(chat.busy)

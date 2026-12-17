@@ -42,6 +42,7 @@ targets:
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: T7GYB573Y6
         COMBINE_HIDPI_IMAGES: YES
     info:
       path: Apps/Mac/Info.plist
@@ -92,6 +93,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rxlab.VibeHardwareMobile
         ARCHS: arm64
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: T7GYB573Y6
         TARGETED_DEVICE_FAMILY: 1
         SUPPORTS_MACCATALYST: NO
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

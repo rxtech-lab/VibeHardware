@@ -6,6 +6,21 @@ import VibeHardwareCore
 import VibeHardwareSimulator
 
 final class DesignSessionTests: XCTestCase {
+    func testSharedViewUsesPairedFrameLimit() throws {
+        let call = UUID()
+        let jpeg = Data([0xff, 0xd8, 0xff]) + Data(repeating: 0, count: LiveRequest.maxFrameBytes - 5)
+            + Data([0xff, 0xd9])
+        let frame = LiveRequest.frame(jpeg: jpeg, revision: 7)
+        XCTAssertTrue(frame.isValid)
+        let body = try Message.liveRequest(call, frame).encodedBody()
+        guard case let .liveRequest(receivedID, received) = try JSONDecoder().decode(Message.self, from: body) else {
+            return XCTFail("Missing shared view")
+        }
+        XCTAssertEqual(receivedID, call)
+        XCTAssertEqual(received, frame)
+        XCTAssertFalse(LiveRequest.frame(jpeg: jpeg.dropLast(2) + Data([0, 0xff, 0xd9]), revision: 7).isValid)
+    }
+
     private func modelEdit(_ id: String) -> [String: Any] {
         ["id": id, "name": "Cap.usdz",
          "shapes": [["kind": "box", "size": [12, 4, 12], "color": "#0033FF"]]]

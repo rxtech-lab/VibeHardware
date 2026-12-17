@@ -18,7 +18,7 @@ struct LiveCallSheet: View {
                     Text(designing
                          ? "Codex updates your draft as you talk. Explore the preview here and accept it to open the editor on your Mac."
                          : "Codex uses your voice and the design on your Mac. You’ll review changes here before they’re applied.")
-                    Text("AR sharing starts off. Share AR sends a view of your design and surroundings to your Mac and Codex every few seconds.")
+                    Text("AR sharing starts off. When you share, your iPhone sends a snapshot of your design and surroundings to your Mac every few seconds. Codex can request the latest snapshot.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

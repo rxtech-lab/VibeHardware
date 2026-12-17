@@ -15,9 +15,6 @@ struct Workspace: View {
                 editor
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if studio.live.isLocal { LocalCallStatus(live: studio.live) }
-        }
         .overlay(alignment: .bottom) {
             if let notice = studio.notice {
                 Text(notice).font(.callout.weight(.medium))
@@ -64,10 +61,7 @@ struct Workspace: View {
         }
         .navigationSubtitle(studio.hasPreview ? "Design Preview" : "Design Chat")
         .toolbar {
-            ToolbarItemGroup {
-                VoiceControls(studio: studio)
-                moreActions
-            }
+            ToolbarItem { moreActions }
             ToolbarItemGroup(placement: .primaryAction) {
                 if studio.hasPreview {
                     if studio.isProduct {
@@ -207,9 +201,9 @@ struct Workspace: View {
     @ToolbarContentBuilder private var editorControls: some ToolbarContent {
         ToolbarItemGroup {
             if !studio.isProduct { runButton }
-            VoiceControls(studio: studio)
             Toggle("Agent", systemImage: "bubble.left.and.bubble.right", isOn: $studio.chatVisible)
                 .labelStyle(.titleAndIcon)
+                .disabled(studio.live.isLocal)
                 .help("Show or hide Agent (⌘⇧C)").accessibilityIdentifier("openChat")
 
             if studio.isProduct {
@@ -223,6 +217,7 @@ struct Workspace: View {
                         studio.inspectorVisible = studio.chatVisible || !studio.inspectorVisible
                         studio.chatVisible = false
                     }
+                    .disabled(studio.live.isLocal)
                     Divider()
                     Toggle("Show Clear Cover", systemImage: "cube.transparent", isOn: $studio.showLid)
                     Button("Frame Circuit", systemImage: "viewfinder") { studio.frameID += 1 }
@@ -272,32 +267,6 @@ struct Workspace: View {
                         .allowsHitTesting(false)
                 }
             }
-    }
-}
-
-private struct LocalCallStatus: View {
-    let live: LiveDesignCall
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Label(live.isConnecting ? "Connecting to Codex…" : (live.muted ? "Muted" : "Codex Live"),
-                  systemImage: live.muted ? "mic.slash.fill" : "waveform")
-                .foregroundStyle(.tint)
-                .fontWeight(.semibold)
-            if live.connected && live.sharing {
-                Label("Sharing 3D view", systemImage: "video.fill")
-                    .foregroundStyle(.green)
-            }
-            if !live.caption.isEmpty {
-                Divider().frame(height: 14)
-                Text(live.caption).lineLimit(2).truncationMode(.head)
-            }
-            Spacer(minLength: 0)
-        }
-        .font(.callout)
-        .padding(.horizontal, 18).padding(.vertical, 10)
-        .background(.regularMaterial)
-        .accessibilityIdentifier("macCallStatus")
     }
 }
 

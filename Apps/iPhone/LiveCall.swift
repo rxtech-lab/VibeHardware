@@ -66,10 +66,6 @@ final class LiveCall: ObservableObject {
             } onFailure: { [weak self] message in
                 if self?.id == call { self?.end(message) }
             }
-            peer.onImageError = { [weak self] message in
-                guard let self, id == call, captureID != nil else { return }
-                flash(message + " The Mac still receives shared views.")
-            }
             self.peer = peer
             do {
                 let offer = try await peer.makeOffer()
@@ -135,9 +131,6 @@ final class LiveCall: ObservableObject {
               client.snapshot?.revision == revision else { return }
         guard let data else { return stopSharing("Couldn’t capture the AR view. Sharing stopped.") }
         client.sendLive(.frame(jpeg: data, revision: revision), id: id)
-        // The realtime voice peer and the Mac's editing tool each need context.
-        // Drop the realtime copy if the data channel is still busy.
-        _ = peer?.sendImage(data)
     }
 
     func decide(_ apply: Bool, for proposal: UUID) {

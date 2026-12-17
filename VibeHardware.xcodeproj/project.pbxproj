@@ -74,7 +74,7 @@
 		39F62B40339539F522187946 /* VibeHardware.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VibeHardware.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3E2AF22957F7C208936CF4AA /* PairingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingSheet.swift; sourceTree = "<group>"; };
 		43A6BC7A52C12967AAC01936 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
-		49069D9796AAD72D462CD4BF /* VibeHardwareMobile.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VibeHardwareMobile.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		49069D9796AAD72D462CD4BF /* VibeHardwareMobile.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VibeHardwareMobile.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		57A678107F7300AA9340EC13 /* ProductViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductViewport.swift; sourceTree = "<group>"; };
 		69EB60FDFC218E4C2C7A631B /* DictationButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationButton.swift; sourceTree = "<group>"; };
 		701F0FDD99ED7C5D8AD5E879 /* HardwareChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareChat.swift; sourceTree = "<group>"; };
@@ -98,7 +98,7 @@
 		D96D51FCEFDF8B677B0CA3FE /* ProductEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductEditor.swift; sourceTree = "<group>"; };
 		D9A928FACE3EE57A6AB4B076 /* CircuitWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitWorkspace.swift; sourceTree = "<group>"; };
 		DF5956C068EC67E0FA10FAB2 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
-		DF9390CF30D448EE0086FD96 /* AudioTestSheet.swift */ = {isa = PBXFileReference; path = AudioTestSheet.swift; sourceTree = "<group>"; };
+		DF9390CF30D448EE0086FD96 /* AudioTestSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioTestSheet.swift; sourceTree = "<group>"; };
 		E60AF7EDE7CD898925134990 /* VoiceControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceControls.swift; sourceTree = "<group>"; };
 		E759CE4EB970293F328B38CF /* AssemblySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssemblySheet.swift; sourceTree = "<group>"; };
 		EDDF47372CA738711B59B6BD /* ProgramPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramPanel.swift; sourceTree = "<group>"; };
@@ -336,6 +336,11 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					59CFF08A44A0BD599E8E98E4 = {
+						DevelopmentTeam = T7GYB573Y6;
+						ProvisioningStyle = Automatic;
+					};
+					F4F97D35C8D6ED1F9375BE5A = {
+						DevelopmentTeam = T7GYB573Y6;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -507,6 +512,7 @@
 				CODE_SIGN_ENTITLEMENTS = Apps/Mac/VibeHardware.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = T7GYB573Y6;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Apps/Mac/Info.plist;
@@ -525,6 +531,8 @@
 				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = T7GYB573Y6;
 				INFOPLIST_FILE = Apps/iPhone/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -545,6 +553,8 @@
 				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = T7GYB573Y6;
 				INFOPLIST_FILE = Apps/iPhone/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -567,6 +577,7 @@
 				CODE_SIGN_ENTITLEMENTS = Apps/Mac/VibeHardware.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = T7GYB573Y6;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Apps/Mac/Info.plist;
