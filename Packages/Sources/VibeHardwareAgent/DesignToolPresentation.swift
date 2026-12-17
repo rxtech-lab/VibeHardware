@@ -59,7 +59,8 @@ public struct DesignToolPresentation {
             }
             name = "Design proposal"
             if let models = edit?["models"] as? [[String: Any]] {
-                title = models.count == 1 ? "1 USDZ model" : "\(models.count) USDZ models"
+                let kind = models.contains { $0["blender"] != nil } ? "Blender" : "USDZ"
+                title = models.count == 1 ? "1 \(kind) model" : "\(models.count) \(kind) models"
                 details = models.compactMap { ($0["name"] ?? $0["id"]) as? String }.joined(separator: "\n")
             } else {
                 title = payload.prefix(256).contains("\"models\"") ? "USDZ models" : nil

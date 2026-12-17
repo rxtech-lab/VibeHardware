@@ -22,8 +22,7 @@ final class DesignSessionTests: XCTestCase {
     }
 
     private func modelEdit(_ id: String) -> [String: Any] {
-        ["id": id, "name": "Cap.usdz",
-         "shapes": [["kind": "box", "size": [12, 4, 12], "color": "#0033FF"]]]
+        ["id": id, "name": "Cap.usdz", "blender": "import bpy\nbpy.ops.mesh.primitive_cube_add(size=12)"]
     }
 
     func testReviewCanReplaceEveryControlAndRefineTheCase() throws {
@@ -49,7 +48,7 @@ final class DesignSessionTests: XCTestCase {
         let data = try JSONSerialization.data(withJSONObject: [
             "revision": 5, "product": product, "models": [modelEdit("cap_new0")]
         ])
-        let next = try LiveDesignEdit.apply(data, to: original, revision: 5)
+        let next = try FakeBlender.apply(data, to: original, revision: 5)
         let changes = LiveDesignEdit.changes(from: original, to: next)
         XCTAssertEqual(changes.count, 75)
         XCTAssertTrue(changes.contains { $0.contains("new0 → new1") })
@@ -81,7 +80,7 @@ final class DesignSessionTests: XCTestCase {
             "revision": 5, "wires": edits, "models": [modelEdit("button")],
             "display": true, "program": Firmware.toggle
         ])
-        let next = try LiveDesignEdit.apply(data, to: original, revision: 5)
+        let next = try FakeBlender.apply(data, to: original, revision: 5)
         let changes = LiveDesignEdit.changes(from: original, to: next)
         XCTAssertEqual(changes.count, 2 * edits.count + 3)
         XCTAssertTrue(LiveResponse.review(id: UUID(), changes: changes).isValid)
@@ -107,7 +106,7 @@ final class DesignSessionTests: XCTestCase {
         accessory["size"] = [12, 4, 12]
         accessory["position"] = [14, 16, 0]
         let data = try JSONSerialization.data(withJSONObject: ["revision": 1, "models": [accessory]])
-        var next = try LiveDesignEdit.apply(data, to: original, revision: 1)
+        var next = try FakeBlender.apply(data, to: original, revision: 1)
         XCTAssertTrue(next.hasSameCircuit(as: original))
         XCTAssertTrue(original.hasSameCircuit(as: next))
         try next.addDisplay()

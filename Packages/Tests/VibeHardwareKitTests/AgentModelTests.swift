@@ -6,21 +6,21 @@ import VibeHardwareSimulator
 
 struct AgentModelTests {
     private let asset = """
-    {"id":"asset_knob","name":"Knob.usdz","shapes":[
-        {"kind":"cylinder","size":[12,6,12],"color":"#5588CC"},
-        {"kind":"box","center":[0,3,-3],"size":[1,1,5],"color":"#FFFFFF"}
-    ]}
+    {"id":"asset_knob","name":"Knob.usdz",
+     "blender":"import bpy\\nbpy.ops.mesh.primitive_cylinder_add(radius=6, depth=6, vertices=96)"}
     """
 
     private func proposal(_ fields: String, in project: HardwareProject = .example) throws -> HardwareProject {
         let json = "{\"revision\":3,\(fields)}"
         let reply = "Review the design.\n```json\n\(json)\n```"
-        let review = try #require(try DesignProposal.review(from: reply, in: project, revision: 3))
-        let preview = try DesignProposal.preview(from: reply, in: project, revision: 3)
-        let live = try LiveDesignEdit.apply(Data(json.utf8), to: project, revision: 3)
+        let built = try FakeBlender.build(DesignProposal.blenderJobs(in: reply))
+        #expect(built.keys.map(\.id).sorted() == (try LiveDesignEdit.blenderJobs(in: Data(json.utf8))).map(\.id).sorted())
+        let review = try #require(try DesignProposal.review(from: reply, in: project, revision: 3, built: built))
+        let preview = try DesignProposal.preview(from: reply, in: project, revision: 3, built: built)
+        let live = try LiveDesignEdit.apply(Data(json.utf8), to: project, revision: 3, built: built)
         #expect(preview == review)
         #expect(review.project == live)
-        #expect(throws: ProjectIssue.self) { try LiveDesignEdit.apply(Data(json.utf8), to: project, revision: 4) }
+        #expect(throws: ProjectIssue.self) { try LiveDesignEdit.apply(Data(json.utf8), to: project, revision: 4, built: built) }
         return live
     }
 
@@ -125,6 +125,32 @@ struct AgentModelTests {
     ])
     func rejectInvalidSourcePlacementOrDuplicateID(_ edit: String) {
         let json = "{\"revision\":3,\"models\":[\(asset),\(edit)]}"
-        #expect(throws: ProjectIssue.self) { try LiveDesignEdit.apply(Data(json.utf8), to: .example, revision: 3) }
+        #expect(throws: ProjectIssue.self) { try FakeBlender.apply(Data(json.utf8), to: .example, revision: 3) }
+    }
+
+    @Test func blenderModelNeedsItsBuiltFile() throws {
+        let json = Data("{\"revision\":3,\"models\":[\(asset)]}".utf8)
+        let jobs = try LiveDesignEdit.blenderJobs(in: json)
+        #expect(jobs.map(\.name) == ["Knob.usdz"])
+        #expect(jobs.first?.script.contains("primitive_cylinder_add") == true)
+        #expect(throws: ProjectIssue.self) { try LiveDesignEdit.apply(json, to: .example, revision: 3) }
+        // Bytes built for a different script never satisfy this edit.
+        let other = try BlenderJob(id: "asset_knob", name: "Knob.usdz", script: "import bpy")
+        #expect(throws: ProjectIssue.self) {
+            try LiveDesignEdit.apply(json, to: .example, revision: 3, built: FakeBlender.build([other]))
+        }
+        let project = try LiveDesignEdit.apply(json, to: .example, revision: 3, built: FakeBlender.build(jobs))
+        #expect(project.models?["asset_knob"]?.name == "Knob.usdz")
+    }
+
+    @Test(arguments: [
+        #"{"id":"asset_a","name":"A.usdz"}"#,
+        #"{"id":"asset_a","name":"A.obj","blender":"import bpy"}"#,
+        #"{"id":"asset_a","name":"A.usdz","blender":"  "}"#,
+        ##"{"id":"asset_a","name":"A.usdz","shapes":[{"kind":"box","size":[1,1,1],"color":"#FFFFFF"}]}"##
+    ])
+    func rejectInvalidBlenderRequests(_ edit: String) {
+        let json = Data("{\"revision\":3,\"models\":[\(edit)]}".utf8)
+        #expect(throws: ProjectIssue.self) { try FakeBlender.apply(json, to: .example, revision: 3) }
     }
 }

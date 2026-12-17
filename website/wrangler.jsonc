@@ -1,8 +1,23 @@
 {
   "name": "vibehardware",
+  "main": "./worker/index.js",
   "compatibility_date": "2026-12-10",
+  "ratelimits": [
+    {
+      "name": "UPLOAD_LIMIT",
+      "namespace_id": "28124017",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
+  "vars": {
+    "SITE_URL": "https://vibehardware.dev",
+    "S3_BUCKET": "vibehardware-designs",
+    "S3_REGION": "auto"
+  },
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page"
   }
 }

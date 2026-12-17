@@ -1,29 +1,20 @@
 import Foundation
 import VibeHardwareCore
-import VibeHardwareExport
 
 extension LiveDesignEdit {
     static func modelSchema(point: Object) -> Object {
-        var shapeSize = point
-        shapeSize["items"] = ["type": "number", "minimum": 0.01, "maximum": 500] as Object
         var rotation = point
         rotation["description"] = "Rotation around [x, y, z] axes in degrees."
         rotation["items"] = ["type": "number", "minimum": -360, "maximum": 360] as Object
-        let shape: Object = [
-            "type": "object", "additionalProperties": false, "required": ["kind","size","color"],
-            "properties": [
-                "kind": ["type": "string", "enum": ["box", "cylinder", "sphere"]] as Object,
-                "center": point, "size": shapeSize, "color": ["type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"]
-            ] as Object
-        ]
         let idPattern = "^[A-Za-z_][A-Za-z0-9_]{0,47}$"
         let model: Object = [
             "type": "object", "additionalProperties": false, "required": ["id"],
             "properties": [
                 "id": ["type": "string", "pattern": idPattern,
                        "description": "Part ID, asset_NAME for library, custom_NAME for new circuit part or extra_NAME for new product part."],
-                "name": ["type": "string", "description": "Filename ending in .usdz for generated shapes."],
-                "shapes": ["type": "array", "minItems": 1, "maxItems": 64, "items": shape] as Object,
+                "name": ["type": "string", "description": "Filename ending in .usdz for a Blender model."],
+                "blender": ["type": "string", "minLength": 1, "maxLength": BlenderJob.maxScriptBytes,
+                            "description": "Complete Blender Python (bpy) script that builds the model in an empty scene. Z up, 1 unit = 1 mm. The app exports every visible mesh to USDZ."],
                 "source": ["type": "string", "pattern": idPattern, "description": "ID of an existing embedded USDZ model."],
                 "size": point, "position": point, "offset": point, "rotationDegrees": rotation,
                 "scale": ["type": "number", "minimum": 0.01, "maximum": 100] as Object,
@@ -44,9 +35,14 @@ extension LiveDesignEdit {
             return description
         }
         return """
-        To create and import a real USDZ file use a top-level models array in the revisioned JSON edit.
-        Target a part by exact ID. Example {"id":"\(example)","name":"Red.usdz","shapes":[{"kind":"cylinder","size":[11,7,11],"center":[0,0,0],"color":"#D42B25"}]}.
-        Use 1–64 box, cylinder or sphere shapes with XYZ size 0.01–500 mm and optional center, Y up.
+        To create a new 3D model write a Blender script. Use a top-level models array in the revisioned JSON edit.
+        Target a part by exact ID. Example {"id":"\(example)","name":"Red.usdz","blender":"import bpy\\nbpy.ops.mesh.primitive_cylinder_add(radius=5.5, depth=7, vertices=96)\\n..."}.
+        The blender field is a complete bpy script run headless in an empty scene, sandboxed without network or file access.
+        Model in Blender coordinates: Z up, 1 unit = 1 mm. The app exports every visible mesh as Y-up USDZ.
+        Build real form, not stacked primitives: bevel edges (Bevel modifier), fillets, chamfers, insets,
+        smooth shading, booleans for holes and recesses, and enough segments for round parts.
+        Give each surface a Principled BSDF material with base color, metallic and roughness. Modifiers are applied on export.
+        Use only bpy, bmesh, mathutils and math. Do not save files, render, or call export operators.
         Only a new standalone part takes size and position [x,y,z] in mm. Use custom_NAME for circuits and extra_NAME for products.
         Use the resulting design's IDs when also editing product or display. For a file only, use id asset_NAME.
         To import an embedded file use {"id":"\(example)","source":"asset_NAME"}. Source must be an embedded ID or one created earlier in this edit.
@@ -60,8 +56,9 @@ extension LiveDesignEdit {
         """
     }
 
-    static func updateModels(_ edits: Any?, in project: inout HardwareProject, originalModels: [String: USDZModel]) throws {
-        let updates = try patches(edits, keys: ["id", "name", "source", "shapes", "size", "position", "offset", "rotationDegrees", "scale", "remove"])
+    static func updateModels(_ edits: Any?, in project: inout HardwareProject, originalModels: [String: USDZModel],
+                             built: [BlenderJob: Data]) throws {
+        let updates = try patches(edits, keys: ["id", "name", "source", "blender", "size", "position", "offset", "rotationDegrees", "scale", "remove"])
         guard updates.count <= 16 else { throw ProjectIssue("Change up to 16 models at a time.") }
         for (id, fields) in updates {
             let existing = project.models?[id]
@@ -77,19 +74,12 @@ extension LiveDesignEdit {
                 continue
             }
             var model: USDZModel
-            if fields["shapes"] != nil || fields["name"] != nil {
-                guard fields["source"] == nil, let name = fields["name"] as? String,
-                      let shapes = fields["shapes"] as? [Object], (1...64).contains(shapes.count) else {
-                    throw ProjectIssue("Provide a USDZ filename and 1–64 shapes.")
+            if fields["blender"] != nil || fields["name"] != nil {
+                let job = try BlenderJob(id: id, fields: fields)
+                guard let data = built[job] else {
+                    throw ProjectIssue("Blender hasn’t built \(job.name) yet.")
                 }
-                let geometry = try shapes.map { item -> ModelShape in
-                    guard Set(item.keys).isSubset(of: ["kind","size","center","color"]),
-                          let kind = item["kind"] as? String, let size = item["size"], let rgb = item["color"] else {
-                        throw ProjectIssue("Each shape needs a kind, XYZ size and #RRGGBB color.")
-                    }
-                    return try ModelShape(kind: kind, size: vector(size), center: item["center"].map(vector) ?? .zero, color: color(rgb))
-                }
-                model = USDZModel(name: name, data: try USDZ.generate(name: name, shapes: geometry))
+                model = USDZModel(name: job.name, data: data)
             } else if fields["source"] != nil {
                 // A preset switch, display removal or earlier patch may have
                 // removed the source from the working copy of this revision.
@@ -101,7 +91,7 @@ extension LiveDesignEdit {
             } else if let existing {
                 model = existing
             } else {
-                throw ProjectIssue("Provide shapes or an embedded model source.")
+                throw ProjectIssue("Provide a Blender script or an embedded model source.")
             }
             if let scale = fields["scale"] { model.scale = try number(scale, limit: 100) }
             if let offset = fields["offset"] { model.offset = try vector(offset) }

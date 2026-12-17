@@ -219,7 +219,8 @@ final class LiveDesignCall {
         products and refine pieces in 3D, as well as work with the Pico simulator. Use edit_design's product
         field for physical designs with keys, LEDs, speakers, microphones and displays. Start a three-key
         pad with preset keyboard or a speaker and microphone device with intercom. Omit preset when refining.
-        Use product.connections for keys driving displays or LEDs. Use models to create, import or customize
+        Use product.connections for keys driving displays or LEDs. Use models with a blender script (bpy, Z up,
+        millimetres) to create 3D models; the Mac runs Blender and makes USDZ. Use source to import or customize
         embedded USDZ models. Delegate design questions and changes to Codex.
         Shared images are available only through inspect_design. Delegate questions about what you see
         to the backing agent. It must call inspect_design before answering visual questions or editing
@@ -311,7 +312,14 @@ final class LiveDesignCall {
             return Self.result(message)
         }
         do {
-            let candidate = try LiveDesignEdit.apply(arguments, to: studio.project, revision: revision)
+            let built = try await buildModels(LiveDesignEdit.blenderJobs(in: arguments), in: studio)
+            guard connected, self.studio === studio, studio.simulator.projectRevision == revision, !Task.isCancelled else {
+                return Self.result("The design changed while Blender was building. Inspect again before editing.")
+            }
+            guard studio.draft == studio.project.program else {
+                return Self.result("Apply or discard the pending main.vh draft on your Mac first.")
+            }
+            let candidate = try LiveDesignEdit.apply(arguments, to: studio.project, revision: revision, built: built)
             try PicoSimulator.validate(candidate.program)
             if isLocal || studio.isDesigning {
                 studio.replace(with: candidate)
@@ -332,6 +340,24 @@ final class LiveDesignCall {
                 }
             }
         } catch { return Self.result(error.localizedDescription) }
+    }
+
+    /// Builds the edit's Blender models on this Mac. When Blender is missing the
+    /// Mac shows the setup sheet and the agent is told to try again afterwards.
+    private func buildModels(_ jobs: [BlenderJob], in studio: Studio) async throws -> [BlenderJob: Data] {
+        guard !jobs.isEmpty else { return [:] }
+        let notice = jobs.count == 1 ? "Building \(jobs[0].name) in Blender…" : "Building \(jobs.count) models in Blender…"
+        if !isLocal { send(.notice(notice)) }
+        studio.chat.showBuildStatus(notice)
+        defer { studio.chat.showBuildStatus(nil) }
+        do {
+            return try await BlenderBuilder.shared.build(jobs)
+        } catch let error as BlenderUnavailable {
+            if studio.chat.blenderRequest == nil {
+                studio.chat.blenderRequest = BlenderRequest(reason: error.reason, actionTitle: "Done", retry: {}, cancel: {})
+            }
+            throw ProjectIssue("\(error.reason) Blender builds 3D models. Ask the caller to install it from the prompt on their Mac, then try the edit again.")
+        }
     }
 
     private static func result(_ text: String, success: Bool = false, image: Data? = nil) -> JSONValue {

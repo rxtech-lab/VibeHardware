@@ -61,7 +61,29 @@ struct LiveControls: View {
     }
 
     var body: some View {
-        VStack(spacing: 14) {
+        if inAR {
+            panel
+                .tint(.arMint)
+                .arGlass(radius: 32)
+        } else {
+            panel
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26))
+                .overlay(alignment: .top) {
+                    if let notice = call.notice {
+                        Text(notice)
+                            .font(.subheadline.weight(.medium))
+                            .multilineTextAlignment(.center)
+                            .padding(12)
+                            .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 18))
+                            .alignmentGuide(.top) { $0.height + 10 }
+                            .allowsHitTesting(false)
+                    }
+                }
+        }
+    }
+
+    private var panel: some View {
+        VStack(spacing: inAR ? 10 : 14) {
             if call.phase == .connecting {
                 ProgressView("Connecting to Codex…")
                 Button("Cancel Call", role: .cancel) { call.end() }
@@ -69,20 +91,28 @@ struct LiveControls: View {
             } else {
                 Label(title, systemImage: sharing ? "video.fill" : (call.muted ? "mic.slash.fill" : "waveform"))
                     .font(.headline)
-                    .foregroundStyle(sharing ? Color.orange : .primary)
-                Text(call.caption.isEmpty ? (hasPreview ? "Ask about your design or describe a change." : "Describe what you want to build.") : call.caption)
-                    .font(.subheadline)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(3)
-                    .truncationMode(.head)
+                    .foregroundStyle(sharing ? Color.orange : (inAR ? .arMint : .primary))
+                if inAR {
+                    // Keep notices clear of the placement button and target.
+                    if let notice = call.notice {
+                        Text(notice).font(.subheadline.weight(.medium))
+                    } else if !call.caption.isEmpty {
+                        Text(call.caption).font(.subheadline).lineLimit(2).truncationMode(.head)
+                    }
+                } else {
+                    Text(call.caption.isEmpty ? (hasPreview ? "Ask about your design or describe a change." : "Describe what you want to build.") : call.caption)
+                        .font(.subheadline)
+                        .lineLimit(3)
+                        .truncationMode(.head)
+                }
                 HStack {
                     control(call.muted ? "Unmute" : "Mute", icon: call.muted ? "mic.slash.fill" : "mic.fill",
-                            color: call.muted ? .orange : .accentColor, action: call.toggleMute)
+                            color: call.muted ? .orange : controlColor, action: call.toggleMute)
                         .accessibilityIdentifier("live-mute")
                     if hasPreview && ARWorldTrackingConfiguration.isSupported {
                         control(sharing ? "Stop sharing" : (inAR ? "Share AR" : "Open AR"),
                                 icon: sharing ? "video.slash.fill" : "arkit",
-                                color: sharing ? .orange : .accentColor) {
+                                color: sharing ? .orange : controlColor) {
                             if ready || sharing { call.setSharing(!sharing) }
                             else { openAR() }
                         }
@@ -94,33 +124,24 @@ struct LiveControls: View {
                 }
             }
         }
-        .padding()
-        .frame(maxWidth: 440)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26))
-        .overlay(alignment: .top) {
-            if let notice = call.notice {
-                Text(notice)
-                    .font(.subheadline.weight(.medium))
-                    .multilineTextAlignment(.center)
-                    .padding(12)
-                    .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 18))
-                    .alignmentGuide(.top) { $0.height + 10 }
-                    .allowsHitTesting(false)
-            }
-        }
+        .multilineTextAlignment(.center)
+        .padding(inAR ? 12 : 16)
+        .frame(maxWidth: inAR ? 420 : 440)
     }
+
+    private var controlColor: Color { inAR ? .white.opacity(0.16) : .accentColor }
 
     private func control(_ label: String, icon: String, color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: icon)
                     .font(.title3)
-                    .frame(width: 52, height: 52)
+                    .frame(width: inAR ? 46 : 52, height: inAR ? 46 : 52)
                     .foregroundStyle(.white)
                     .background(color, in: Circle())
                 Text(label)
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(inAR ? Color.white : .primary)
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)

@@ -7,3 +7,5 @@ public/motionswift/
 !.env.example
 playwright-report/
 test-results/
+
+.dev.vars*

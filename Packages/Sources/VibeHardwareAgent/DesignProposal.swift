@@ -15,21 +15,23 @@ public struct DesignProposal: Equatable, Sendable {
     }
 
     /// Editor changes go through the same validation as previews and require review.
-    public static func review(from reply: String, in current: HardwareProject, revision: UInt64) throws -> Self? {
-        guard let candidate = try preview(from: reply, in: current, revision: revision),
+    public static func review(from reply: String, in current: HardwareProject, revision: UInt64,
+                              built: [BlenderJob: Data] = [:]) throws -> Self? {
+        guard let candidate = try preview(from: reply, in: current, revision: revision, built: built),
               candidate.project != current else { return nil }
         return candidate
     }
 
     /// A draft may also show the current design or use the same revision-checked
     /// geometry and wiring edits as voice. The host compiles firmware before display.
-    public static func preview(from reply: String, in current: HardwareProject, revision: UInt64) throws -> Self? {
+    public static func preview(from reply: String, in current: HardwareProject, revision: UInt64,
+                               built: [BlenderJob: Data] = [:]) throws -> Self? {
         guard let block = singleBlock(in: reply) else { return nil }
         switch block.label {
         case "preview" where block.body == "current":
             return Self(project: current)
         case "json":
-            return Self(project: try LiveDesignEdit.apply(Data(block.body.utf8), to: current, revision: revision))
+            return Self(project: try LiveDesignEdit.apply(Data(block.body.utf8), to: current, revision: revision, built: built))
         case "vh":
             guard current.product == nil else {
                 throw ProjectIssue("Return to the circuit before editing firmware.")
@@ -43,7 +45,7 @@ public struct DesignProposal: Equatable, Sendable {
         }
     }
 
-    private static func singleBlock(in reply: String) -> (label: String, body: String)? {
+    static func singleBlock(in reply: String) -> (label: String, body: String)? {
         let lines = reply.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
         let fences = lines.indices.filter { lines[$0].contains("```") || lines[$0].contains("~~~") }
         guard fences.count == 2 else { return nil }
