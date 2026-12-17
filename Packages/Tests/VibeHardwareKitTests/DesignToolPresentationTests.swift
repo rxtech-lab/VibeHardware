@@ -7,7 +7,7 @@ struct DesignToolPresentationTests {
         let header = "I’ll update the keycaps.\r\n  ```JSON\r\n"
         let body = """
         {"revision":3,"models":[
-          {"id":"tray","name":"Chassis.usdz","shapes":[{"kind":"box"}]},
+          {"id":"tray","name":"Chassis.usdz","blender":"import bpy"},
           {"id":"cap_confirm","name":"Mint.usdz"}
         ]}
         """
@@ -22,7 +22,7 @@ struct DesignToolPresentationTests {
         let text = header + body + "\r\n```\r\nCheck the fit."
         let row = try #require(DesignToolPresentation(text, streaming: false))
         #expect(row.complete)
-        #expect(row.title == "2 USDZ models")
+        #expect(row.title == "2 Blender models")
         #expect(row.details == "Chassis.usdz\nMint.usdz")
         #expect(row.after == "Check the fit.")
     }

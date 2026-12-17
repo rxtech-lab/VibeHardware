@@ -273,6 +273,22 @@ struct ChatDialogs: ViewModifier {
                 AgentPermissionSheet(request: request) { chat.permissions.respond($0) }
                     .interactiveDismissDisabled()
             }
+            .sheet(item: $chat.blenderRequest) { BlenderSetupSheet(request: $0) }
+            .overlay(alignment: .top) {
+                if let status = chat.buildStatus {
+                    HStack(spacing: 10) {
+                        ProgressView().controlSize(.small)
+                        Text(status).font(.callout.weight(.medium))
+                    }
+                    .padding(.vertical, 9).padding(.horizontal, 16)
+                    .background(.regularMaterial, in: Capsule())
+                    .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+                    .padding(.top, 14)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .allowsHitTesting(false)
+                }
+            }
+            .animation(.snappy, value: chat.buildStatus)
             .alert("Unable to use this proposal", isPresented: Binding(
                 get: { chat.proposalError != nil }, set: { if !$0 { chat.proposalError = nil } }
             )) { Button("OK") {} } message: { Text(chat.proposalError ?? "") }

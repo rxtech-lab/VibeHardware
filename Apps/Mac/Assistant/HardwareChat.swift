@@ -71,6 +71,9 @@ final class HardwareChat {
     var draft = ""
     var review: DesignReview?
     var proposalError: String?
+    /// Shown as an overlay while Blender builds a proposal's models.
+    private(set) var buildStatus: String?
+    var blenderRequest: BlenderRequest?
     private var deferredTurns: [Agent.QueuedTurn] = []
     private var lastContext: String?
     private static let preference = "preferredAgent"
@@ -137,12 +140,13 @@ final class HardwareChat {
         onConversationChange?(conversation)
     }
 
-    var busy: Bool { !deferredTurns.isEmpty || (agent.map { $0.phase.isBusy || !$0.queuedTurns.isEmpty } ?? false) }
+    var busy: Bool { buildStatus != nil || !deferredTurns.isEmpty || (agent.map { $0.phase.isBusy || !$0.queuedTurns.isEmpty } ?? false) }
 
     // The SDK normally drains the queue using the previous turn's context.
     // Wait for the review decision and build the next request from the resulting design.
     var readyTurnID: UUID? {
-        guard review == nil, proposalError == nil, agent?.phase.isBusy == false else { return nil }
+        guard review == nil, proposalError == nil, buildStatus == nil, blenderRequest == nil,
+              agent?.phase.isBusy == false else { return nil }
         return deferredTurns.first?.id
     }
 
@@ -357,7 +361,8 @@ final class HardwareChat {
         three lights use {"revision":\(revision),"product":{"preset":"keyboard"}}.
         For a new intercom with a speaker and microphone use {"revision":\(revision),"product":{"preset":"intercom"}}.
         To refine its finish use {"revision":\(revision),"product":{"caseColor":"#233B50"}}.
-        Use models for USDZ generation, import and replacement. The app makes files from the proposal.
+        Use models with a blender script to create 3D models, and source to import or replace them.
+        The app runs Blender headless on the script and makes USDZ files from the proposal.
         Use connections for interactive product keys, displays and LEDs. For discussion alone omit the code block.
         \(phase)
         \(placement)
@@ -392,41 +397,96 @@ final class HardwareChat {
                     studio.flash(reason)
                     return
                 }
-                do {
-                    if designing {
-                        guard let preview = try DesignProposal.preview(from: reply.plainText, in: project,
-                                                                       revision: revision) else { return }
-                        try PicoSimulator.validate(preview.project.program)
-                        guard studio.draft == project.program else {
-                            throw ProjectIssue("Apply or discard the pending main.vh draft before changing the preview.")
-                        }
-                        if preview.project != project { studio.replace(with: preview.project) }
-                        guard studio.project == preview.project else {
-                            proposalRows[reply.id] = reply.renderingDesignTool(failure: "Couldn’t update the preview.")
-                            return
-                        }
-                        studio.showPreview()
-                        recordProposal(reply, from: project, to: preview.project, status: "Preview ready", saveCaption: true)
-                    } else if let proposal = try DesignProposal.review(from: reply.plainText, in: project, revision: revision) {
-                        let candidate = try DesignReview(original: project, revision: revision, proposal: proposal)
-                        if candidate.physical {
-                            guard studio.draft == project.program else {
-                                throw ProjectIssue("Apply or discard the pending main.vh draft before changing the design.")
-                            }
-                        }
-                        recordProposal(reply, from: project, to: proposal.project,
-                                       status: "Prepared for review", saveCaption: candidate.physical)
-                        review = candidate
-                    } else { return }
-                } catch {
+                let jobs: [BlenderJob]
+                do { jobs = try DesignProposal.blenderJobs(in: reply.plainText) } catch {
                     proposalRows[reply.id] = reply.renderingDesignTool(failure: error.localizedDescription)
                     proposalError = error.localizedDescription
+                    return
+                }
+                if jobs.isEmpty {
+                    accept(reply, in: studio, from: project, revision: revision, designing: designing, built: [:])
+                } else {
+                    build(jobs, for: reply, in: studio, from: project, revision: revision, designing: designing)
                 }
             default: break
             }
         }
         agent.send(text, attachments: changed ? [.init(kind: .text(context), label: "Current design")] : [])
         saveConversation()
+    }
+
+    /// Voice edits build their models outside a chat turn but share the overlay.
+    func showBuildStatus(_ status: String?) { buildStatus = status }
+
+    /// Blender runs outside the turn. The reply only becomes a proposal once its
+    /// models are built and the design is still the one the agent saw.
+    private func build(_ jobs: [BlenderJob], for reply: AgentMessage, in studio: Studio,
+                       from project: HardwareProject, revision: UInt64, designing: Bool) {
+        let names = jobs.map(\.name).joined(separator: ", ")
+        proposalRows[reply.id] = reply.renderingDesignTool(result: "Building in Blender…\n\(names)")
+        buildStatus = jobs.count == 1 ? "Building \(jobs[0].name) in Blender…" : "Building \(jobs.count) models in Blender…"
+        Task { [weak self, weak studio] in
+            let result: Result<[BlenderJob: Data], Error>
+            do { result = .success(try await BlenderBuilder.shared.build(jobs)) } catch { result = .failure(error) }
+            guard let self, let studio else { return }
+            buildStatus = nil
+            defer { saveConversation() }
+            switch result {
+            case .success(let built):
+                guard studio.isDesigning == designing, studio.simulator.projectRevision == revision,
+                      studio.project == project else {
+                    let reason = "Design changed while Blender was building. Ask again to update the current version."
+                    proposalRows[reply.id] = reply.renderingDesignTool(failure: reason)
+                    studio.flash(reason)
+                    return
+                }
+                accept(reply, in: studio, from: project, revision: revision, designing: designing, built: built)
+            case .failure(let error as BlenderUnavailable):
+                proposalRows[reply.id] = reply.renderingDesignTool(failure: "Blender is required to build \(names).")
+                blenderRequest = BlenderRequest(reason: error.reason, retry: { [weak self, weak studio] in
+                    guard let self, let studio else { return }
+                    build(jobs, for: reply, in: studio, from: project, revision: revision, designing: designing)
+                }, cancel: {})
+            case .failure(let error):
+                proposalRows[reply.id] = reply.renderingDesignTool(failure: error.localizedDescription)
+                proposalError = error.localizedDescription
+            }
+        }
+    }
+
+    private func accept(_ reply: AgentMessage, in studio: Studio, from project: HardwareProject,
+                        revision: UInt64, designing: Bool, built: [BlenderJob: Data]) {
+        do {
+            if designing {
+                guard let preview = try DesignProposal.preview(from: reply.plainText, in: project,
+                                                               revision: revision, built: built) else { return }
+                try PicoSimulator.validate(preview.project.program)
+                guard studio.draft == project.program else {
+                    throw ProjectIssue("Apply or discard the pending main.vh draft before changing the preview.")
+                }
+                if preview.project != project { studio.replace(with: preview.project) }
+                guard studio.project == preview.project else {
+                    proposalRows[reply.id] = reply.renderingDesignTool(failure: "Couldn’t update the preview.")
+                    return
+                }
+                studio.showPreview()
+                recordProposal(reply, from: project, to: preview.project, status: "Preview ready", saveCaption: true)
+            } else if let proposal = try DesignProposal.review(from: reply.plainText, in: project,
+                                                               revision: revision, built: built) {
+                let candidate = try DesignReview(original: project, revision: revision, proposal: proposal)
+                if candidate.physical {
+                    guard studio.draft == project.program else {
+                        throw ProjectIssue("Apply or discard the pending main.vh draft before changing the design.")
+                    }
+                }
+                recordProposal(reply, from: project, to: proposal.project,
+                               status: "Prepared for review", saveCaption: candidate.physical)
+                review = candidate
+            }
+        } catch {
+            proposalRows[reply.id] = reply.renderingDesignTool(failure: error.localizedDescription)
+            proposalError = error.localizedDescription
+        }
     }
 
     private func recordProposal(_ reply: AgentMessage, from original: HardwareProject,

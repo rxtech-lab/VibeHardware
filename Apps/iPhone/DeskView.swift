@@ -5,11 +5,8 @@ import VibeHardwareConnection
 import VibeHardwareCore
 import VibeHardwareRenderer
 
-enum TrackingStatus: String {
-    case scanning = "Move slowly to find a flat surface."
-    case ready = "Tap a desk to place your design."
-    case placed = "Placed"
-    case lost = "Tracking paused. Move slowly or choose Reposition."
+enum TrackingStatus {
+    case scanning, aiming, ready, placed, lost
 }
 
 struct DeskView: UIViewRepresentable {
@@ -21,6 +18,7 @@ struct DeskView: UIViewRepresentable {
     let showLid: Bool
     let operate: Bool
     let reset: Int
+    let placeRequest: Int
     let press: (String, Bool) -> Void
     let captureID: UUID?
     let revision: UInt64?
@@ -37,8 +35,18 @@ struct DeskView: UIViewRepresentable {
     func updateUIView(_ view: ARView, context: Context) {
         let coordinator = context.coordinator
         let restart = coordinator.owner.reset != reset
+        let place = coordinator.owner.placeRequest != placeRequest
         coordinator.owner = self
-        if restart { coordinator.start() }
+        if restart {
+            coordinator.start()
+        } else if place {
+            // Placement can write to the tracking binding. Wait for SwiftUI's update to finish.
+            Task { @MainActor [weak coordinator, reset, placeRequest] in
+                guard let coordinator, coordinator.owner.reset == reset,
+                      coordinator.owner.placeRequest == placeRequest else { return }
+                coordinator.placeAtCenter()
+            }
+        }
         coordinator.scene.update(project: project, state: state, selection: selection,
                                  separation: separation, showLid: showLid)
         // The product tray already sits at y = 0 even when the layers separate.
@@ -46,10 +54,9 @@ struct DeskView: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ view: ARView, coordinator: Coordinator) {
-        coordinator.cancelSampling()
         view.session.delegate = nil
         view.session.pause()
-        coordinator.release()
+        coordinator.stop()
     }
 
     @MainActor
@@ -61,7 +68,8 @@ struct DeskView: UIViewRepresentable {
         private var pressing: String?
         private var initial: CGPoint?
         private var angle: Float = 0
-        private var hasSurface = false
+        private var paused = false
+        private var nextAim: TimeInterval = 0
         private var nextSample = ContinuousClock.now
         private var sampling = false
 
@@ -81,15 +89,16 @@ struct DeskView: UIViewRepresentable {
 
         func start() {
             release()
+            initial = nil
             placement?.removeFromParent()
             placement = nil
             angle = 0
             scene.root.orientation = simd_quatf(angle: 0, axis: [0, 1, 0])
-            hasSurface = false
+            paused = false
+            nextAim = 0
             let configuration = ARWorldTrackingConfiguration()
             configuration.planeDetection = [.horizontal]
             view?.session.run(configuration, options: [.resetTracking, .removeExistingAnchors])
-            Task { @MainActor in owner.tracking = .scanning }
         }
 
         func release() {
@@ -103,7 +112,7 @@ struct DeskView: UIViewRepresentable {
         }
 
         @objc private func interact(_ gesture: UILongPressGestureRecognizer) {
-            guard let view, case .normal = view.session.currentFrame?.camera.trackingState else { return release() }
+            guard !paused, let view, case .normal = view.session.currentFrame?.camera.trackingState else { return release() }
             let point = gesture.location(in: view)
             switch gesture.state {
             case .began:
@@ -119,13 +128,7 @@ struct DeskView: UIViewRepresentable {
                 defer { release(); initial = nil }
                 guard let initial, hypot(point.x - initial.x, point.y - initial.y) < 12 else { return }
                 if placement == nil {
-                    guard let hit = view.raycast(from: point, allowing: .existingPlaneGeometry, alignment: .horizontal).first else { return }
-                    let anchor = AnchorEntity(world: hit.worldTransform)
-                    anchor.addChild(scene.root)
-                    view.scene.addAnchor(anchor)
-                    placement = anchor
-                    owner.tracking = .placed
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    if let hit = surface(at: point, in: view) { place(hit, in: view) }
                 } else if !owner.operate || owner.project.product != nil {
                     owner.selection = scene.pick(at: point, in: view)
                 }
@@ -142,19 +145,61 @@ struct DeskView: UIViewRepresentable {
             scene.root.orientation = simd_quatf(angle: angle, axis: [0, 1, 0])
         }
 
-        func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
-            guard anchors.contains(where: { ($0 as? ARPlaneAnchor)?.alignment == .horizontal }) else { return }
-            hasSurface = true
-            if let camera = session.currentFrame?.camera { updateTracking(camera) }
+        private func surface(at point: CGPoint, in view: ARView) -> ARRaycastResult? {
+            view.raycast(from: point, allowing: .existingPlaneGeometry, alignment: .horizontal).first
         }
 
-        func cancelSampling() { placement = nil }
+        private func place(_ hit: ARRaycastResult, in view: ARView) {
+            initial = nil
+            let anchor = AnchorEntity(world: hit.worldTransform)
+            anchor.addChild(scene.root)
+            view.scene.addAnchor(anchor)
+            placement = anchor
+            owner.tracking = .placed
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        }
+
+        func placeAtCenter() {
+            guard !paused, placement == nil, let frame = view?.session.currentFrame else { return }
+            // The camera may have moved since the reticle last updated.
+            checkCenter(frame, placing: true)
+        }
+
+        private func checkCenter(_ frame: ARFrame, placing: Bool = false) {
+            guard let view, !view.bounds.isEmpty, case .normal = frame.camera.trackingState else {
+                setTracking(.scanning)
+                return
+            }
+            let center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+            if let hit = surface(at: center, in: view) {
+                if placing { place(hit, in: view) }
+                else { setTracking(.ready) }
+            } else {
+                let hasSurface = frame.anchors.contains { ($0 as? ARPlaneAnchor)?.alignment == .horizontal }
+                setTracking(hasSurface ? .aiming : .scanning)
+            }
+        }
+
+        func stop() {
+            paused = true
+            placement = nil
+            view = nil
+            release()
+        }
 
         // Capture only RealityKit's camera + virtual circuit, never the sheet,
         // device UI or QR scanner. Don't retain ARFrames or queue up encodes.
         func session(_ session: ARSession, didUpdate frame: ARFrame) {
+            guard !paused else { return }
+            if placement == nil {
+                guard frame.timestamp >= nextAim else { return }
+                nextAim = frame.timestamp + 0.1
+                checkCenter(frame)
+                return
+            }
+            if owner.tracking == .lost, case .normal = frame.camera.trackingState { setTracking(.placed) }
             guard let capture = owner.captureID, let revision = owner.revision,
-                  !sampling, ContinuousClock.now >= nextSample, let view, placement != nil,
+                  !sampling, ContinuousClock.now >= nextSample, let view,
                   owner.tracking == .placed, case .normal = frame.camera.trackingState else { return }
             sampling = true
             nextSample = .now + .seconds(3)
@@ -192,19 +237,32 @@ struct DeskView: UIViewRepresentable {
         }
 
         func session(_ session: ARSession, cameraDidChangeTrackingState camera: ARCamera) {
-            updateTracking(camera)
-        }
-
-        private func updateTracking(_ camera: ARCamera) {
+            guard !paused else { return }
             if case .normal = camera.trackingState {
-                owner.tracking = placement != nil ? .placed : (hasSurface ? .ready : .scanning)
+                nextAim = 0
             } else {
+                initial = nil
                 release()
-                owner.tracking = placement == nil ? .scanning : .lost
+                setTracking(placement == nil ? .scanning : .lost)
             }
         }
 
-        func sessionWasInterrupted(_ session: ARSession) { release(); owner.tracking = .lost }
-        func session(_ session: ARSession, didFailWithError error: Error) { release(); owner.tracking = .lost }
+        private func setTracking(_ status: TrackingStatus) {
+            if owner.tracking != status { owner.tracking = status }
+        }
+
+        private func pause() {
+            paused = true
+            initial = nil
+            release()
+            setTracking(.lost)
+        }
+
+        func sessionWasInterrupted(_ session: ARSession) { pause() }
+        func sessionInterruptionEnded(_ session: ARSession) {
+            paused = false
+            nextAim = 0
+        }
+        func session(_ session: ARSession, didFailWithError error: Error) { pause() }
     }
 }

@@ -36,7 +36,7 @@ public enum LiveDesignEdit {
         ]
         return [
             "type": "object", "additionalProperties": false, "required": ["revision"],
-            "description": "Use product for physical designs and models for USDZ files. Use parts, wires or program for the Pico simulator.",
+            "description": "Use product for physical designs and models for Blender-built USDZ files. Use parts, wires or program for the Pico simulator.",
             "properties": [
                 "revision": ["type": "integer", "minimum": 0],
                 "product": productSchema,
@@ -89,7 +89,8 @@ public enum LiveDesignEdit {
         """
     }
 
-    public static func apply(_ arguments: Data, to project: HardwareProject, revision current: UInt64) throws -> HardwareProject {
+    public static func apply(_ arguments: Data, to project: HardwareProject, revision current: UInt64,
+                             built: [BlenderJob: Data] = [:]) throws -> HardwareProject {
         guard let edit = try JSONSerialization.jsonObject(with: arguments) as? Object,
               Set(edit.keys).isSubset(of: ["revision", "product", "parts", "wires", "program", "display", "models"]),
               let revision = edit["revision"] as? NSNumber, CFGetTypeID(revision) != CFBooleanGetTypeID(),
@@ -116,7 +117,7 @@ public enum LiveDesignEdit {
                 if result.component("display") == nil { try result.addDisplay() }
             } else { result.removeDisplay() }
         }
-        try updateModels(edit["models"], in: &result, originalModels: project.models ?? [:])
+        try updateModels(edit["models"], in: &result, originalModels: project.models ?? [:], built: built)
         for (id, fields) in try patches(edit["parts"], keys: ["id", "position", "rotationDegrees"]) {
             guard let index = result.components.firstIndex(where: { $0.id == id }) else {
                 throw ProjectIssue("Unknown component ID.")

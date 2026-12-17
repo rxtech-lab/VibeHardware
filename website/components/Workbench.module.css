@@ -221,3 +221,43 @@
   .actions { gap: 8px; }
   .actions button { padding-inline: 11px; }
 }
+
+.waitlist {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--ink);
+  color: white;
+  border-radius: 32px;
+  min-height: 42px;
+  padding: 0 18px;
+  margin-left: -16px;
+  font-weight: 580;
+  white-space: nowrap;
+}
+.waitlist svg { color: #ff8752; }
+.waitlist:hover { background: #393a36; }
+.waitlist span:last-of-type { display: none; }
+.dialog[data-panel="waitlist"] { width: min(94vw, 482px); }
+@media (max-width: 880px) {
+  .header { gap: 12px; }
+  .waitlist { margin-left: 0; padding: 0 14px; font-size: 13px; min-height: 38px; }
+  .waitlist span:first-child { display: none; }
+  .waitlist span:last-of-type { display: inline; }
+}
+@media (max-width: 600px) {
+  .header { gap: 8px; }
+  .language { justify-content: center; min-width: 30px; }
+  .import { width: 36px; min-height: 36px; padding: 0; justify-content: center; }
+  .import span { display: none; }
+  .import svg { display: block; }
+  .waitlist { font-size: 12px; min-height: 36px; padding-inline: 12px; gap: 3px; }
+}
+@media (max-width: 390px) {
+  .header { gap: 5px; }
+  .brand { font-size: 16px; gap: 4px; }
+  .import { width: 30px; border: none; }
+  .waitlist svg { display: none; }
+  .waitlist { padding-inline: 10px; }
+}

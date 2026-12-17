@@ -8,9 +8,11 @@ import { parts } from "./parts";
 import Film from "./Film";
 import Inspector from "./Inspector";
 import VoicePad from "./VoicePad";
+import { waitlistCopy } from "./waitlistCopy";
 import styles from "./Workbench.module.css";
 
 const ModelViewer = dynamic(() => import("./ModelViewer"));
+const Waitlist = dynamic(() => import("./Waitlist"));
 const initialScreen = { technology: "oled", type: "wave", color: "#85ffca" };
 const layerSteps = { face: 1, board: 2, tray: 3 };
 const defaultParts = [2, 2, 17, 12];
@@ -60,6 +62,9 @@ export default function Workbench({ locale, copy, children }) {
   const { track, stage, step, goTo } = useLayers(copy.steps.length);
   const dialog = useRef(null);
   const [panel, setPanel] = useState(null);
+  const [result, setResult] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const waitlist = waitlistCopy[locale];
   const [selected, setSelected] = useState(2);
   const [colors, setColors] = useState({});
   const [screen, setScreen] = useState(initialScreen);
@@ -71,6 +76,16 @@ export default function Workbench({ locale, copy, children }) {
     setPanel(name);
     dialog.current.showModal();
   }
+
+  useEffect(() => {
+    const url = new URL(location.href);
+    const status = url.searchParams.get("waitlist");
+    if (!["open", "auth-error", "email-error"].includes(status)) return;
+    url.searchParams.delete("waitlist");
+    history.replaceState(history.state, "", url);
+    setResult(status);
+    open("waitlist");
+  }, []);
 
   function customize(id) {
     setSelected(id);
@@ -94,8 +109,11 @@ export default function Workbench({ locale, copy, children }) {
                     <option key={key} lang={key} value={key}>{name}</option>)}
                 </select>
               </label>
-              <button className={styles.import} data-testid="import-model" onClick={() => open("model")}>
-                <Box size={17} /> {copy.upload}
+              <button className={styles.import} aria-label={copy.upload} data-testid="import-model" onClick={() => open("model")}>
+                <Box size={17} /> <span>{copy.upload}</span>
+              </button>
+              <button className={styles.waitlist} aria-label={waitlist.trigger} onClick={() => open("waitlist")}>
+                <span>{waitlist.trigger}</span><span>{waitlist.short}</span><ArrowUpRight size={16} />
               </button>
             </header>
             <section className={styles.hero}>
@@ -139,12 +157,13 @@ export default function Workbench({ locale, copy, children }) {
         <button onClick={() => goTo(0)}>{copy.top} <ArrowUp size={15} /></button>
       </footer>
       <dialog ref={dialog} className={styles.dialog} data-panel={panel} aria-labelledby="panel-title"
-        onClose={() => setPanel(null)} onClick={e => {
-          if (e.target === e.currentTarget) dialog.current.close();
+        onCancel={e => { if (submitting) e.preventDefault(); }}
+        onClose={() => { setPanel(null); setResult(null); }} onClick={e => {
+          if (!submitting && e.target === e.currentTarget) dialog.current.close();
         }}>
         <header>
-          <h2 id="panel-title">{{ editor: copy.editor, model: copy.upload, film: copy.demoTitle }[panel]}</h2>
-          <button aria-label={copy.close} onClick={() => dialog.current.close()}><X size={19} /></button>
+          <h2 id="panel-title">{{ editor: copy.editor, model: copy.upload, film: copy.demoTitle, waitlist: waitlist.title }[panel]}</h2>
+          <button disabled={submitting} aria-label={copy.close} onClick={() => dialog.current.close()}><X size={19} /></button>
         </header>
         {panel === "editor" && (
           <div className={styles.editor}>
@@ -158,6 +177,7 @@ export default function Workbench({ locale, copy, children }) {
         )}
         {panel === "model" && <ModelViewer locale={locale} />}
         {panel === "film" && <Film locale={locale} />}
+        {panel === "waitlist" && <Waitlist locale={locale} result={result} onBusy={setSubmitting} />}
       </dialog>
     </>
   );

@@ -40,6 +40,7 @@ struct CircuitWorkspace: View {
     @State private var error: String?
     @State private var inAR = false
     @State private var tracking = TrackingStatus.scanning
+    @State private var placeRequest = 0
     @State private var cameraDenied = false
     @State private var heldControl: String?
     @State private var inputSequence: UInt64 = 0
@@ -50,6 +51,12 @@ struct CircuitWorkspace: View {
 
     enum Mode: String, CaseIterable {
         case operate = "Try it", inspect = "Parts", assembly = "Assembly"
+
+        func title(forProduct isProduct: Bool, hasKeys: Bool) -> String {
+            if isProduct && self == .assembly { return "Exploded" }
+            if isProduct && !hasKeys && self == .operate { return "Assembled" }
+            return rawValue
+        }
     }
 
     private var offline: Bool { local != nil }
@@ -59,6 +66,7 @@ struct CircuitWorkspace: View {
     private var project: HardwareProject { local?.project ?? client.snapshot?.project ?? .example }
     private var isProduct: Bool { project.product != nil }
     private var hasKeys: Bool { project.product?.features.contains { $0.kind == .key } == true }
+    private var modes: [Mode] { isProduct && !hasKeys ? [.operate, .assembly] : Mode.allCases }
     private var holding: Bool { heldControl != nil }
     private var state: HardwareState { offline ? simulator.state : client.snapshot?.state ?? HardwareState() }
     private var calling: Bool { call.phase != .idle }
@@ -91,6 +99,8 @@ struct CircuitWorkspace: View {
             Group {
                 if !hasPreview {
                     waitingView
+                } else if inAR {
+                    arWorkspace
                 } else if verticalSizeClass == .compact {
                     HStack(spacing: 0) {
                         viewport.ignoresSafeArea()
@@ -105,7 +115,7 @@ struct CircuitWorkspace: View {
                         viewport.ignoresSafeArea()
                         VStack(spacing: 12) {
                             status
-                            if sample && !inAR && mode == .operate && !typeSize.isAccessibilitySize {
+                            if sample && mode == .operate && !typeSize.isAccessibilitySize {
                                 TipView(tryCircuit).frame(maxWidth: 380)
                             }
                             Spacer().allowsHitTesting(false)
@@ -118,8 +128,125 @@ struct CircuitWorkspace: View {
             }
             .navigationTitle(hasPreview ? project.displayName : "New Design")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbar }
+            .toolbar { if !inAR { toolbar } }
+            .toolbar(inAR ? .hidden : .visible, for: .navigationBar)
             .overlay { actionStatus }
+        }
+    }
+
+    // Keep the same ARView and anchor through rotation, calls and tracking changes.
+    private var arWorkspace: some View {
+        ZStack {
+            viewport
+                .overlay { ARTarget(tracking: tracking) }
+                .ignoresSafeArea()
+
+            VStack(spacing: 10) {
+                arHeader
+                    .frame(maxWidth: 480)
+                Spacer(minLength: 0)
+                if verticalSizeClass == .compact && calling {
+                    HStack(alignment: .bottom) {
+                        placementGuide
+                        Spacer(minLength: 12)
+                        callControls.frame(maxWidth: 260)
+                    }
+                } else {
+                    placementGuide
+                    if calling {
+                        callControls
+                    } else if tracking == .placed {
+                        arControls
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, verticalSizeClass == .compact ? 6 : 12)
+        }
+        .sensoryFeedback(trigger: tracking) { previous, current in
+            if current == .lost { return .warning }
+            if previous == .scanning && (current == .ready || current == .aiming) { return .success }
+            return nil
+        }
+    }
+
+    private var arHeader: some View {
+        HStack(spacing: 4) {
+            Button {
+                Task { await changeCamera() }
+            } label: {
+                HStack(spacing: 5) {
+                    if !typeSize.isAccessibilitySize { Image(systemName: "cube") }
+                    Text("3D")
+                }
+                .font(.subheadline.bold())
+                .frame(minWidth: typeSize.isAccessibilitySize ? 52 : 68, minHeight: 46)
+                .background(.white.opacity(0.12), in: Capsule())
+            }
+            .accessibilityLabel("View in 3D")
+            .accessibilityIdentifier("toggle-ar")
+            VStack(spacing: 3) {
+                Text(project.displayName)
+                    .font(.headline)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                if tracking == .placed || (!offline && !client.connected) {
+                    statusContent.font(.caption.weight(.medium))
+                } else {
+                    Label("AR View", systemImage: "arkit")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.arMint)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
+            .allowsHitTesting(false)
+            Menu {
+                if canCall && !calling { callButton }
+                if designing && client.supportsDesigns { acceptButton }
+                workspaceOptions
+                Divider()
+                closeButton
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.title3.bold())
+                    .frame(width: 46, height: 46)
+                    .background(.white.opacity(0.12), in: Circle())
+            }
+            .accessibilityLabel("More")
+            .accessibilityIdentifier("workspace-options")
+            .frame(minWidth: typeSize.isAccessibilitySize ? 52 : 68, alignment: .trailing)
+        }
+        .buttonStyle(.plain)
+        .padding(7)
+        .arGlass()
+    }
+
+    private var placementGuide: some View {
+        ARPlacementGuide(tracking: tracking, compact: calling || verticalSizeClass == .compact,
+                         place: { placeRequest += 1 }, reset: resetView)
+    }
+
+    @ViewBuilder private var arControls: some View {
+        let bar = ARModeBar(mode: $mode, modes: modes, title: { $0.title(forProduct: isProduct, hasKeys: hasKeys) },
+                            reposition: resetView)
+        let action = modeControls
+            .tint(.arMint)
+            .padding(.horizontal, mode == .assembly ? 12 : 0)
+            .frame(minHeight: 46)
+        if verticalSizeClass == .compact {
+            HStack(alignment: .bottom) {
+                action.padding(8).frame(maxWidth: 214).arGlass(radius: 32)
+                Spacer(minLength: 12)
+                bar.padding(7).frame(width: typeSize.isAccessibilitySize ? 148 : 94).arGlass(radius: 30)
+            }
+        } else {
+            VStack(spacing: 10) { action; bar }
+                .padding(10)
+                .frame(maxWidth: 420)
+                .arGlass(radius: 32)
         }
     }
 
@@ -255,32 +382,41 @@ struct CircuitWorkspace: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button(offline ? "Designs" : "Disconnect", systemImage: offline ? "chevron.left" : "xmark") {
-                if offline { close() } else { endSession = true }
-            }
-            .accessibilityIdentifier("close-design")
-        }
+        ToolbarItem(placement: .topBarLeading) { closeButton }
         ToolbarItemGroup(placement: .topBarTrailing) {
             if hasPreview {
-                if canCall && !calling {
-                    Button("Call Codex", systemImage: "waveform") { showingCall = true }
-                        .accessibilityIdentifier("live-call")
-                }
+                if canCall && !calling { callButton }
                 if designing && client.supportsDesigns {
-                    Button("Accept") { accepting = client.snapshot }
-                        .fontWeight(.semibold)
-                        .disabled(waitingForEditor)
-                        .accessibilityLabel("Accept Design")
-                        .accessibilityIdentifier("accept-design")
+                    acceptButton
                 } else if ARWorldTrackingConfiguration.isSupported {
                     cameraButton
                 }
-                workspaceMenu
+                Menu("More", systemImage: "ellipsis") { workspaceOptions }
+                    .accessibilityIdentifier("workspace-options")
             } else if canCall && client.supportsDesigns && !calling {
                 createButton
             }
         }
+    }
+
+    private var closeButton: some View {
+        Button(offline ? "Designs" : "Disconnect", systemImage: offline ? "chevron.left" : "xmark") {
+            if offline { close() } else { endSession = true }
+        }
+        .accessibilityIdentifier("close-design")
+    }
+
+    private var callButton: some View {
+        Button("Call Codex", systemImage: "waveform") { showingCall = true }
+            .accessibilityIdentifier("live-call")
+    }
+
+    private var acceptButton: some View {
+        Button(inAR ? "Accept Design" : "Accept") { accepting = client.snapshot }
+            .fontWeight(.semibold)
+            .disabled(waitingForEditor)
+            .accessibilityLabel("Accept Design")
+            .accessibilityIdentifier("accept-design")
     }
 
     private var createButton: some View {
@@ -290,7 +426,7 @@ struct CircuitWorkspace: View {
     }
 
     private var cameraButton: some View {
-        Button(inAR ? "View in 3D" : "View in AR", systemImage: inAR ? "cube" : "arkit") {
+        Button("View in AR", systemImage: "arkit") {
             Task { await changeCamera() }
         }
         .accessibilityIdentifier("toggle-ar")
@@ -383,10 +519,16 @@ struct CircuitWorkspace: View {
         reset += 1
     }
 
-    private var workspaceMenu: some View {
-        Menu("More", systemImage: "ellipsis") {
+    @ViewBuilder private var workspaceOptions: some View {
+        if !inAR {
             if designing && ARWorldTrackingConfiguration.isSupported { cameraButton }
-            Button(inAR ? "Reposition" : "Reset view", systemImage: "viewfinder", action: resetView)
+            Button("Reset view", systemImage: "viewfinder", action: resetView)
+        } else if calling && tracking == .placed {
+            Button("Reposition", systemImage: "viewfinder", action: resetView)
+        } else if tracking == .scanning || tracking == .aiming {
+            Button("Restart scan", systemImage: "arrow.clockwise", action: resetView)
+        }
+        Group {
             if let product = project.product {
                 if !calling {
                     if !product.audioFeatures.isEmpty {
@@ -421,7 +563,6 @@ struct CircuitWorkspace: View {
                 createButton
             }
         }
-        .accessibilityIdentifier("workspace-options")
     }
 
     @ViewBuilder private var viewport: some View {
@@ -430,7 +571,8 @@ struct CircuitWorkspace: View {
         let selected: Binding<String?> = canInspect ? $selection : .constant(nil)
         if inAR {
             DeskView(project: project, state: state, selection: selected, tracking: $tracking,
-                     separation: offset, showLid: showLid, operate: canPress, reset: reset, press: press,
+                     separation: offset, showLid: showLid, operate: canPress, reset: reset,
+                     placeRequest: placeRequest, press: press,
                      captureID: call.captureID, revision: client.snapshot?.revision, sendFrame: call.sendFrame)
         } else {
             HardwareViewport(project: project, state: state, selection: selected,
@@ -439,12 +581,10 @@ struct CircuitWorkspace: View {
         }
     }
 
-    private var status: some View {
+    private var statusContent: some View {
         Group {
             if !offline && !client.connected {
                 Label("Reconnecting to Mac…", systemImage: "wifi.exclamationmark")
-            } else if inAR, tracking != .placed {
-                Text(tracking.rawValue)
             } else if !state.isRunning {
                 Label(offline ? "Simulation paused" : "Paused on Mac", systemImage: "pause.circle")
             } else if let product = project.product {
@@ -456,32 +596,52 @@ struct CircuitWorkspace: View {
                         .monospacedDigit()
                 }
             } else {
-                HStack(spacing: 12) {
-                    if project.component("display") != nil {
-                        Label(state.displayText, systemImage: "display")
-                    } else {
-                        Label(offline ? (sample ? "Example" : "Offline") : (designing ? "Preview" : "Mac"),
-                              systemImage: offline ? "cube" : "desktopcomputer")
+                let hasDisplay = project.component("display") != nil
+                let light = Label(state.ledOn ? "Light on" : "Light off",
+                                  systemImage: state.ledOn ? "lightbulb.fill" : "lightbulb")
+                    .foregroundStyle(state.ledOn ? (inAR ? Color.arMint : .red) : (inAR ? .white : .primary))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        if hasDisplay {
+                            Label(state.displayText, systemImage: "display")
+                        } else {
+                            Label(offline ? (sample ? "Example" : "Offline") : (designing ? "Preview" : "Mac"),
+                                  systemImage: offline ? "cube" : "desktopcomputer")
+                        }
+                        Divider().frame(height: 14).overlay(inAR ? Color.white.opacity(0.4) : .clear)
+                        light
                     }
-                    Divider().frame(height: 14)
-                    Label(state.ledOn ? "Light on" : "Light off",
-                          systemImage: state.ledOn ? "lightbulb.fill" : "lightbulb")
-                        .foregroundStyle(state.ledOn ? Color.red : .primary)
+                    if hasDisplay {
+                        HStack {
+                            Text(state.displayText)
+                            light.labelStyle(.iconOnly)
+                        }
+                    } else {
+                        light
+                    }
                 }
             }
         }
-        .font(.subheadline.weight(.semibold))
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(.regularMaterial, in: Capsule())
+    }
+
+    private var status: some View {
+        statusContent
+            .font(.subheadline.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(.regularMaterial, in: Capsule())
+    }
+
+    private var callControls: some View {
+        LiveControls(call: call, hasPreview: hasPreview, inAR: inAR, placed: tracking == .placed) {
+            Task { await changeCamera() }
+        }
     }
 
     @ViewBuilder private var controls: some View {
         if calling {
-            LiveControls(call: call, hasPreview: hasPreview, inAR: inAR, placed: tracking == .placed) {
-                Task { await changeCamera() }
-            }
+            callControls
         } else {
             viewerControls
         }
@@ -490,46 +650,56 @@ struct CircuitWorkspace: View {
     private var viewerControls: some View {
         VStack(spacing: 14) {
             Picker("Interaction", selection: $mode) {
-                if isProduct {
-                    Text(hasKeys ? "Try it" : "Assembled").tag(Mode.operate)
-                    if hasKeys { Text("Parts").tag(Mode.inspect) }
-                    Text("Exploded").tag(Mode.assembly)
-                } else {
-                    ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(modes, id: \.self) { item in
+                    Text(item.title(forProduct: isProduct, hasKeys: hasKeys)).tag(item)
                 }
             }
             .pickerStyle(.segmented)
-            switch mode {
-            case .assembly:
-                HStack {
-                    Image(systemName: "cube")
-                    Slider(value: $separation, in: 0...1) {
-                        Text("Separate the layers")
-                    }
-                    Image(systemName: "square.3.layers.3d")
-                }
-            case .operate where !isProduct: holdControl
-            case .operate where hasKeys && project.product?.connections?.isEmpty == false:
-                Text("Hold a key to test its connections.")
-                    .font(.subheadline.weight(.medium))
-            case .operate where project.product?.audioFeatures.isEmpty == false:
-                Button("Test Audio", systemImage: "speaker.wave.2") { testingAudio = true }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .accessibilityIdentifier("test-product-audio")
-            case .operate where hasKeys:
-                Text("Press a key on the panel. Connect outputs on your Mac.")
-                    .font(.subheadline.weight(.medium))
-                    .multilineTextAlignment(.center)
-            default:
-                Text(isProduct ? "Tap a part for size and assembly instructions." : "Tap a part or wire for details.")
-                    .font(.subheadline.weight(.medium))
-                    .multilineTextAlignment(.center)
-            }
+            modeControls
         }
         .padding()
         .frame(maxWidth: 440)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26))
+    }
+
+    @ViewBuilder private var modeControls: some View {
+        switch mode {
+        case .assembly:
+            let showIcons = !inAR || verticalSizeClass != .compact
+            HStack {
+                if showIcons { Image(systemName: "cube") }
+                Slider(value: $separation, in: 0...1) {
+                    Text("Separate the layers")
+                }
+                .accessibilityValue(separation.formatted(.percent.precision(.fractionLength(0))))
+                .sensoryFeedback(.selection, trigger: separation) { _, value in value == 0 || value == 1 }
+                if showIcons { Image(systemName: "square.3.layers.3d") }
+                if inAR {
+                    Text(separation, format: .percent.precision(.fractionLength(0)))
+                        .font(.subheadline.monospacedDigit().weight(.medium))
+                        .frame(minWidth: 44, alignment: .trailing)
+                        .accessibilityHidden(true)
+                }
+            }
+        case .operate where !isProduct: holdControl
+        case .operate where hasKeys && project.product?.connections?.isEmpty == false:
+            Text("Hold a key to test its connections.")
+                .font(.subheadline.weight(.medium))
+        case .operate where project.product?.audioFeatures.isEmpty == false:
+            Button("Test Audio", systemImage: "speaker.wave.2") { testingAudio = true }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(inAR ? .black : .white)
+                .controlSize(.large)
+                .accessibilityIdentifier("test-product-audio")
+        case .operate where hasKeys:
+            Text("Press a key on the panel. Connect outputs on your Mac.")
+                .font(.subheadline.weight(.medium))
+                .multilineTextAlignment(.center)
+        default:
+            Text(isProduct ? "Tap a part for size and assembly instructions." : "Tap a part or wire for details.")
+                .font(.subheadline.weight(.medium))
+                .multilineTextAlignment(.center)
+        }
     }
 
     private var holdControl: some View {
@@ -537,8 +707,8 @@ struct CircuitWorkspace: View {
               systemImage: "hand.tap.fill")
             .font(.headline)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(.white)
-            .background(Color.accentColor.opacity(holding ? 0.72 : 1), in: Capsule())
+            .foregroundStyle(inAR ? .black : .white)
+            .background((inAR ? Color.arMint : Color.accentColor).opacity(holding ? 0.72 : 1), in: Capsule())
             .opacity(canPress ? 1 : 0.5)
             .contentShape(Capsule())
             .gesture(DragGesture(minimumDistance: 0).updating($touchingControl) { _, down, _ in down = true })

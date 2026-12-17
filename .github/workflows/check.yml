@@ -47,24 +47,22 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22.19.0
-          cache: npm
-          cache-dependency-path: website/package-lock.json
-      - run: npm ci
-      - run: npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
+          bun-version-file: website/package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun --bun playwright install --with-deps --only-shell chromium
       - name: Test the production site in Chromium
         run: |
-          ./node_modules/.bin/next start --hostname 127.0.0.1 &
+          bun run start --hostname 127.0.0.1 &
           server=$!
           trap 'kill "$server" || true' EXIT
           curl --fail --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:3000/
-          npm test -- --workers=1
+          bun run test --workers=1
       - name: Verify the Cloudflare static export
         run: |
-          WORKERS_CI=1 npm run build
+          WORKERS_CI=1 bun run build
           test -s out/index.html
 
   test:
