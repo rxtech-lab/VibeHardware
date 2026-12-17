@@ -1,0 +1,134 @@
+name: VibeHardware
+options:
+  deploymentTarget:
+    macOS: "26.0"
+    iOS: "18.0"
+  createIntermediateGroups: true
+packages:
+  WebRTC:
+    url: https://github.com/stasel/WebRTC
+    exactVersion: 156.0.0
+  MotionSwift:
+    url: https://github.com/rxtech-lab/MotionSwift.git
+    exactVersion: 1.4.0
+  RxAgentSDK:
+    url: https://github.com/rxtech-lab/RxAgentSDK.git
+    exactVersion: 1.9.1
+  VibeHardwareKit:
+    path: Packages
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  VibeHardware:
+    type: application
+    platform: macOS
+    sources:
+      - Apps/Mac
+      - Apps/Shared
+      - path: Resources/Welcome.tsx
+        buildPhase: resources
+      - path: Resources/AppIcon.icon
+        type: file
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rxlab.VibeHardware
+        ARCHS: arm64
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        COMBINE_HIDPI_IMAGES: YES
+    info:
+      path: Apps/Mac/Info.plist
+      properties:
+        CFBundleDisplayName: VibeHardware
+        NSPrincipalClass: NSApplication
+        NSMicrophoneUsageDescription: Dictate design requests or talk to Codex during a live design call.
+        NSDocumentsFolderUsageDescription: Open and save your hardware designs.
+        NSSpeechRecognitionUsageDescription: Transcribe your instruction on this Mac.
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSBonjourServices: ["_vibehardware._tcp"]
+        NSLocalNetworkUsageDescription: Pair and synchronize this circuit with your nearby iPhone.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: VibeHardware Project
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSTypeIsPackage: true
+            LSItemContentTypes: [com.rxlab.vibehardware.project]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.rxlab.vibehardware.project
+            UTTypeDescription: VibeHardware Project
+            UTTypeConformsTo: [com.apple.package]
+            UTTypeTagSpecification:
+              public.filename-extension: [vibehardware]
+    entitlements:
+      path: Apps/Mac/VibeHardware.entitlements
+      properties:
+        com.apple.security.device.audio-input: true
+    dependencies:
+      - package: WebRTC
+      - package: MotionSwift
+        product: MotionSwiftUI
+      - package: RxAgentSDK
+      - package: VibeHardwareKit
+        products: [VibeHardwareCore, VibeHardwareRenderer, VibeHardwareSimulator, VibeHardwareConnection, VibeHardwareAgent, VibeHardwareExport]
+  VibeHardwareMobile:
+    type: application
+    platform: iOS
+    sources:
+      - Apps/iPhone
+      - Apps/Shared
+      - path: Resources/Welcome.tsx
+        buildPhase: resources
+      - path: Resources/AppIcon.icon
+        type: file
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rxlab.VibeHardwareMobile
+        ARCHS: arm64
+        TARGETED_DEVICE_FAMILY: 1
+        SUPPORTS_MACCATALYST: NO
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    info:
+      path: Apps/iPhone/Info.plist
+      properties:
+        CFBundleDisplayName: VibeHardware
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: VibeHardware Project
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSTypeIsPackage: true
+            LSItemContentTypes: [com.rxlab.vibehardware.project]
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.rxlab.vibehardware.project
+            UTTypeDescription: VibeHardware Project
+            UTTypeConformsTo: [com.apple.package]
+            UTTypeTagSpecification:
+              public.filename-extension: [vibehardware]
+        NSBonjourServices: ["_vibehardware._tcp"]
+        NSCameraUsageDescription: Scan a pairing code, place the circuit in AR, and optionally share AR views with your Mac and Codex during a call.
+        NSMicrophoneUsageDescription: Talk to Codex to create and refine hardware with your paired Mac.
+        NSLocalNetworkUsageDescription: Discover your Mac and control the simulation on your local network.
+    dependencies:
+      - package: WebRTC
+      - package: MotionSwift
+        product: MotionSwiftUI
+      - package: VibeHardwareKit
+        products: [VibeHardwareCore, VibeHardwareRenderer, VibeHardwareConnection, VibeHardwareSimulator]
+schemes:
+  VibeHardware:
+    build:
+      targets:
+        VibeHardware: all
+  VibeHardwareMobile:
+    build:
+      targets:
+        VibeHardwareMobile: all

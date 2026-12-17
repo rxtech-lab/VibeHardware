@@ -1,0 +1,68 @@
+{
+  "fps": 30,
+  "picture": [
+    0,
+    8,
+    15,
+    26.5,
+    32,
+    37,
+    52,
+    65.76666666666667,
+    71,
+    82.5
+  ],
+  "voice": [
+    {
+      "start": 0.8,
+      "duration": 6.45,
+      "inPoint": 0
+    },
+    {
+      "start": 8,
+      "duration": 5.67,
+      "inPoint": 6.45
+    },
+    {
+      "start": 15,
+      "duration": 5.06,
+      "inPoint": 12.12
+    },
+    {
+      "start": 21,
+      "duration": 8.98,
+      "inPoint": 17.18
+    },
+    {
+      "start": 32,
+      "duration": 8.15,
+      "inPoint": 26.16
+    },
+    {
+      "start": 42,
+      "duration": 8.24,
+      "inPoint": 34.31
+    },
+    {
+      "start": 52,
+      "duration": 7.42,
+      "inPoint": 42.55
+    },
+    {
+      "start": 61,
+      "duration": 7.58,
+      "inPoint": 49.97
+    },
+    {
+      "start": 71,
+      "duration": 7.8,
+      "inPoint": 57.55
+    },
+    {
+      "start": 83,
+      "duration": 5.86,
+      "inPoint": 65.35
+    }
+  ],
+  "music": 0
+}

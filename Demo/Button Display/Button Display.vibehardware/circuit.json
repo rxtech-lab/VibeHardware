@@ -1,0 +1,762 @@
+{
+  "components" : [
+    {
+      "assembly" : {
+        "instruction" : "Seat the Pico with its USB connector facing left.",
+        "layer" : "Controller",
+        "offset" : [
+          0,
+          20,
+          0
+        ],
+        "step" : 3
+      },
+      "id" : "pico",
+      "name" : "Raspberry Pi Pico",
+      "part" : {
+        "identifier" : "vh.pico.1",
+        "pins" : {
+          "3V3" : [
+            -13.969999,
+            0.8,
+            -8.89
+          ],
+          "3V3_EN" : [
+            -16.51,
+            0.8,
+            -8.89
+          ],
+          "ADC_VREF" : [
+            -11.43,
+            0.8,
+            -8.89
+          ],
+          "AGND" : [
+            -6.35,
+            0.8,
+            -8.89
+          ],
+          "GND13" : [
+            6.35,
+            0.8,
+            8.89
+          ],
+          "GND18" : [
+            19.05,
+            0.8,
+            8.89
+          ],
+          "GND23" : [
+            19.05,
+            0.8,
+            -8.89
+          ],
+          "GND28" : [
+            6.35,
+            0.8,
+            -8.89
+          ],
+          "GND3" : [
+            -19.05,
+            0.8,
+            8.89
+          ],
+          "GND38" : [
+            -19.05,
+            0.8,
+            -8.89
+          ],
+          "GND8" : [
+            -6.35,
+            0.8,
+            8.89
+          ],
+          "GP0" : [
+            -24.13,
+            0.8,
+            8.89
+          ],
+          "GP1" : [
+            -21.59,
+            0.8,
+            8.89
+          ],
+          "GP10" : [
+            8.889999,
+            0.8,
+            8.89
+          ],
+          "GP11" : [
+            11.43,
+            0.8,
+            8.89
+          ],
+          "GP12" : [
+            13.969999,
+            0.8,
+            8.89
+          ],
+          "GP13" : [
+            16.51,
+            0.8,
+            8.89
+          ],
+          "GP14" : [
+            21.59,
+            0.8,
+            8.89
+          ],
+          "GP15" : [
+            24.13,
+            0.8,
+            8.89
+          ],
+          "GP16" : [
+            24.13,
+            0.8,
+            -8.89
+          ],
+          "GP17" : [
+            21.59,
+            0.8,
+            -8.89
+          ],
+          "GP18" : [
+            16.51,
+            0.8,
+            -8.89
+          ],
+          "GP19" : [
+            13.969999,
+            0.8,
+            -8.89
+          ],
+          "GP2" : [
+            -16.51,
+            0.8,
+            8.89
+          ],
+          "GP20" : [
+            11.43,
+            0.8,
+            -8.89
+          ],
+          "GP21" : [
+            8.889999,
+            0.8,
+            -8.89
+          ],
+          "GP22" : [
+            3.81,
+            0.8,
+            -8.89
+          ],
+          "GP26" : [
+            -1.27,
+            0.8,
+            -8.89
+          ],
+          "GP27" : [
+            -3.81,
+            0.8,
+            -8.89
+          ],
+          "GP28" : [
+            -8.889999,
+            0.8,
+            -8.89
+          ],
+          "GP3" : [
+            -13.969999,
+            0.8,
+            8.89
+          ],
+          "GP4" : [
+            -11.43,
+            0.8,
+            8.89
+          ],
+          "GP5" : [
+            -8.889999,
+            0.8,
+            8.89
+          ],
+          "GP6" : [
+            -3.81,
+            0.8,
+            8.89
+          ],
+          "GP7" : [
+            -1.27,
+            0.8,
+            8.89
+          ],
+          "GP8" : [
+            1.27,
+            0.8,
+            8.89
+          ],
+          "GP9" : [
+            3.81,
+            0.8,
+            8.89
+          ],
+          "RUN" : [
+            1.27,
+            0.8,
+            -8.89
+          ],
+          "VBUS" : [
+            -24.13,
+            0.8,
+            -8.89
+          ],
+          "VSYS" : [
+            -21.59,
+            0.8,
+            -8.89
+          ]
+        },
+        "priceCents" : 400,
+        "size" : [
+          51,
+          1.6,
+          21
+        ]
+      },
+      "position" : [
+        -14,
+        11,
+        -2
+      ],
+      "rotation" : 0
+    },
+    {
+      "assembly" : {
+        "instruction" : "Center the breadboard on the base.",
+        "layer" : "Base",
+        "offset" : [
+          0,
+          8,
+          0
+        ],
+        "step" : 2
+      },
+      "id" : "breadboard",
+      "name" : "Breadboard",
+      "part" : {
+        "identifier" : "vh.breadboard.1",
+        "pins" : {
+
+        },
+        "priceCents" : 300,
+        "size" : [
+          91,
+          8,
+          55
+        ]
+      },
+      "position" : [
+        0,
+        4,
+        0
+      ],
+      "rotation" : 0
+    },
+    {
+      "assembly" : {
+        "instruction" : "Place the momentary button across two isolated rows.",
+        "layer" : "Electronics",
+        "offset" : [
+          0,
+          25,
+          0
+        ],
+        "step" : 4
+      },
+      "id" : "button",
+      "name" : "Push button",
+      "part" : {
+        "identifier" : "vh.button.1",
+        "pins" : {
+          "GND" : [
+            -6,
+            -3,
+            3
+          ],
+          "IN" : [
+            -6,
+            -3,
+            -3
+          ]
+        },
+        "priceCents" : 20,
+        "size" : [
+          12,
+          8,
+          12
+        ]
+      },
+      "position" : [
+        26,
+        12,
+        10
+      ],
+      "rotation" : 0
+    },
+    {
+      "assembly" : {
+        "instruction" : "Orient the long lead toward the resistor.",
+        "layer" : "Electronics",
+        "offset" : [
+          0,
+          25,
+          0
+        ],
+        "step" : 5
+      },
+      "id" : "led",
+      "name" : "Red LED",
+      "part" : {
+        "identifier" : "vh.led.1",
+        "pins" : {
+          "A" : [
+            -1.27,
+            -5,
+            0
+          ],
+          "K" : [
+            1.27,
+            -5,
+            0
+          ]
+        },
+        "priceCents" : 10,
+        "size" : [
+          5,
+          12,
+          5
+        ]
+      },
+      "position" : [
+        32,
+        14,
+        -10
+      ],
+      "rotation" : 0
+    },
+    {
+      "assembly" : {
+        "instruction" : "Insert the series resistor beside the LED.",
+        "layer" : "Electronics",
+        "offset" : [
+          0,
+          25,
+          0
+        ],
+        "step" : 6
+      },
+      "id" : "resistor",
+      "name" : "330 Ω resistor",
+      "part" : {
+        "identifier" : "vh.resistor.1",
+        "pins" : {
+          "1" : [
+            -5.5,
+            -1,
+            0
+          ],
+          "2" : [
+            5.5,
+            -1,
+            0
+          ]
+        },
+        "priceCents" : 5,
+        "size" : [
+          11,
+          3,
+          3
+        ]
+      },
+      "position" : [
+        19,
+        10,
+        -9
+      ],
+      "rotation" : 0
+    },
+    {
+      "assembly" : {
+        "instruction" : "Place the base on a flat surface.",
+        "layer" : "Enclosure",
+        "offset" : [
+          0,
+          -7,
+          0
+        ],
+        "step" : 1
+      },
+      "id" : "base",
+      "name" : "Base plate",
+      "part" : {
+        "identifier" : "vh.base.1",
+        "pins" : {
+
+        },
+        "size" : [
+          102,
+          3,
+          64
+        ]
+      },
+      "position" : [
+        0,
+        -1.5,
+        0
+      ],
+      "rotation" : 0
+    },
+    {
+      "assembly" : {
+        "instruction" : "Check the wires for clearance before fitting the cover.",
+        "layer" : "Enclosure",
+        "offset" : [
+          0,
+          43,
+          0
+        ],
+        "step" : 12
+      },
+      "id" : "lid",
+      "name" : "Clear cover",
+      "part" : {
+        "identifier" : "vh.lid.1",
+        "pins" : {
+
+        },
+        "size" : [
+          102,
+          28,
+          64
+        ]
+      },
+      "position" : [
+        0,
+        14,
+        0
+      ],
+      "rotation" : 0
+    },
+    {
+      "assembly" : {
+        "instruction" : "Connect IN to a signal and GND to its return.",
+        "layer" : "Electronics",
+        "offset" : [
+          0,
+          25,
+          0
+        ],
+        "step" : 7
+      },
+      "id" : "display",
+      "name" : "Digital display",
+      "part" : {
+        "identifier" : "vh.display.1",
+        "pins" : {
+          "GND" : [
+            9,
+            -2,
+            7
+          ],
+          "IN" : [
+            12,
+            -2,
+            7
+          ]
+        },
+        "size" : [
+          30,
+          5,
+          14
+        ]
+      },
+      "position" : [
+        -23,
+        10.5,
+        17
+      ],
+      "rotation" : 0
+    }
+  ],
+  "models" : {
+    "button" : {
+      "name" : "Arcade Orange.usdz",
+      "offset" : [
+        0,
+        0,
+        0
+      ],
+      "rotationDegrees" : [
+        0,
+        0,
+        0
+      ],
+      "scale" : 1
+    }
+  },
+  "wires" : [
+    {
+      "assembly" : {
+        "instruction" : "Connect pico GP14 to button IN.",
+        "layer" : "Wiring",
+        "offset" : [
+          0,
+          10,
+          0
+        ],
+        "step" : 7
+      },
+      "color" : 1669615,
+      "end" : {
+        "componentID" : "button",
+        "name" : "IN"
+      },
+      "gauge" : 22,
+      "handles" : [
+        [
+          0,
+          14,
+          4
+        ],
+        [
+          0,
+          11,
+          2
+        ]
+      ],
+      "id" : "signal",
+      "name" : "Button signal",
+      "start" : {
+        "componentID" : "pico",
+        "name" : "GP14"
+      }
+    },
+    {
+      "assembly" : {
+        "instruction" : "Connect pico GND18 to button GND.",
+        "layer" : "Wiring",
+        "offset" : [
+          0,
+          10,
+          0
+        ],
+        "step" : 8
+      },
+      "color" : 3159106,
+      "end" : {
+        "componentID" : "button",
+        "name" : "GND"
+      },
+      "gauge" : 22,
+      "handles" : [
+        [
+          1,
+          9,
+          4
+        ],
+        [
+          -3,
+          7,
+          3
+        ]
+      ],
+      "id" : "return",
+      "name" : "Button ground",
+      "start" : {
+        "componentID" : "pico",
+        "name" : "GND18"
+      }
+    },
+    {
+      "assembly" : {
+        "instruction" : "Connect pico GP15 to resistor 1.",
+        "layer" : "Wiring",
+        "offset" : [
+          0,
+          10,
+          0
+        ],
+        "step" : 9
+      },
+      "color" : 15351859,
+      "end" : {
+        "componentID" : "resistor",
+        "name" : "1"
+      },
+      "gauge" : 22,
+      "handles" : [
+        [
+          1,
+          17,
+          0
+        ],
+        [
+          2,
+          14,
+          1
+        ]
+      ],
+      "id" : "drive",
+      "name" : "LED drive",
+      "start" : {
+        "componentID" : "pico",
+        "name" : "GP15"
+      }
+    },
+    {
+      "assembly" : {
+        "instruction" : "Connect resistor 2 to led A.",
+        "layer" : "Wiring",
+        "offset" : [
+          0,
+          10,
+          0
+        ],
+        "step" : 10
+      },
+      "color" : 16755473,
+      "end" : {
+        "componentID" : "led",
+        "name" : "A"
+      },
+      "gauge" : 22,
+      "handles" : [
+        [
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          8,
+          0
+        ]
+      ],
+      "id" : "anode",
+      "name" : "LED anode",
+      "start" : {
+        "componentID" : "resistor",
+        "name" : "2"
+      }
+    },
+    {
+      "assembly" : {
+        "instruction" : "Connect led K to pico GND23.",
+        "layer" : "Wiring",
+        "offset" : [
+          0,
+          10,
+          0
+        ],
+        "step" : 11
+      },
+      "color" : 42369,
+      "end" : {
+        "componentID" : "pico",
+        "name" : "GND23"
+      },
+      "gauge" : 22,
+      "handles" : [
+        [
+          5,
+          16,
+          -16
+        ],
+        [
+          0,
+          13,
+          -10
+        ]
+      ],
+      "id" : "ground",
+      "name" : "LED ground",
+      "start" : {
+        "componentID" : "led",
+        "name" : "K"
+      }
+    },
+    {
+      "assembly" : {
+        "instruction" : "Connect button.IN → display.IN.",
+        "layer" : "Wiring",
+        "offset" : [
+          0,
+          10,
+          0
+        ],
+        "step" : 12
+      },
+      "color" : 8413658,
+      "end" : {
+        "componentID" : "display",
+        "name" : "IN"
+      },
+      "gauge" : 22,
+      "handles" : [
+        [
+          -5,
+          7,
+          5
+        ],
+        [
+          13,
+          3,
+          -1
+        ]
+      ],
+      "id" : "screenSignal",
+      "name" : "button.IN → display.IN",
+      "start" : {
+        "componentID" : "button",
+        "name" : "IN"
+      }
+    },
+    {
+      "assembly" : {
+        "instruction" : "Connect button.GND → display.GND.",
+        "layer" : "Wiring",
+        "offset" : [
+          0,
+          10,
+          0
+        ],
+        "step" : 13
+      },
+      "color" : 3290692,
+      "end" : {
+        "componentID" : "display",
+        "name" : "GND"
+      },
+      "gauge" : 22,
+      "handles" : [
+        [
+          -4,
+          4,
+          8
+        ],
+        [
+          12,
+          4,
+          4
+        ]
+      ],
+      "id" : "screenGround",
+      "name" : "button.GND → display.GND",
+      "start" : {
+        "componentID" : "button",
+        "name" : "GND"
+      }
+    }
+  ]
+}

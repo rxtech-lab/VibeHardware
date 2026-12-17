@@ -1,0 +1,123 @@
+.inspector {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+  padding: 20px;
+  background: white;
+  color: #1b1c1a;
+  font-size: 13px;
+  font-weight: 580;
+  line-height: 1.35;
+}
+
+.inspector button, .inspector select {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.row, .picker, .reset {
+  display: flex;
+  align-items: center;
+}
+.row { justify-content: space-between; }
+.inspector .reset {
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5b5c57;
+  padding-block: 7px;
+  margin-block: -7px;
+}
+.reset:enabled:hover { color: #1b1c1a; text-decoration: underline; }
+.reset:disabled { color: #94958d; cursor: default; }
+
+.segments, .swatches {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.segments {
+  padding: 3px;
+  border-radius: 10px;
+  background: #f1f1ee;
+}
+.segments button {
+  color: #63645f;
+  font-size: 12px;
+  border-radius: 7px;
+  min-height: 32px;
+}
+.segments button:hover { color: #1b1c1a; }
+.segments button[aria-pressed="true"] {
+  color: #1b1c1a;
+  background: white;
+  box-shadow: 0 1px 3px #17181224, 0 0 0 1px #17181206;
+}
+
+.select, .picker { position: relative; min-width: 0; }
+.select select, .picker {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid #deded9;
+  border-radius: 9px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.select select { appearance: none; padding-right: 33px; text-overflow: ellipsis; }
+.select select:hover, .picker:hover { border-color: #959690; }
+.select svg {
+  position: absolute;
+  pointer-events: none;
+  right: 11px;
+  top: calc(50% - 8px);
+}
+
+.swatches { margin: -2px -5px 0; }
+.swatches button { display: grid; place-items: center; height: 36px; }
+.swatches span, .picker span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.swatches button:nth-child(2) svg { color: white; }
+.swatches button:is(:hover, [aria-pressed="true"]) span {
+  outline: 1.5px solid #1b1c1a;
+  outline-offset: 2px;
+}
+.picker { gap: 10px; font: 500 13px var(--mono, monospace); }
+.picker span { width: 19px; height: 19px; border-radius: 5px; }
+.picker svg { margin-left: auto; }
+.picker input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+.picker:focus-within, .inspector :is(button,select):focus-visible {
+  outline: 2px solid #c53700;
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px), (max-height: 670px) {
+  .inspector { gap: 12px; padding: 16px; }
+  .field { gap: 5px; }
+}

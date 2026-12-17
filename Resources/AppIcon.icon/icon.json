@@ -1,0 +1,86 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "extended-srgb:0.09412,0.32157,0.34510,1.00000",
+      "extended-srgb:0.02353,0.07059,0.10980,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "name": "Signal",
+      "layers": [
+        {
+          "name": "Signal",
+          "image-name": "Signal.svg",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.42
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.24
+      }
+    },
+    {
+      "name": "Logic",
+      "layers": [
+        {
+          "name": "Logic",
+          "image-name": "Logic.svg",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.42
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.24
+      }
+    },
+    {
+      "name": "Ground",
+      "layers": [
+        {
+          "name": "Ground",
+          "image-name": "Ground.svg",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.42
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.24
+      }
+    },
+    {
+      "name": "Board",
+      "layers": [
+        {
+          "name": "Board",
+          "image-name": "Board.svg",
+          "glass": false,
+          "opacity": 0.27
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

@@ -1,0 +1,90 @@
+WEBVTT
+
+00:00:00.860 --> 00:00:03.800
+I want a timer I can start
+without picking up my phone.
+
+00:00:04.000 --> 00:00:07.200
+One button. Twenty-five minutes of focus.
+
+00:00:08.180 --> 00:00:10.350
+Here's how I'd build it with VibeHardware.
+
+00:00:10.450 --> 00:00:13.650
+On my Mac, I tell the design agent
+what I have in mind.
+
+00:00:15.150 --> 00:00:17.200
+Use a Raspberry Pi Pico.
+
+00:00:17.300 --> 00:00:20.000
+Give it a bright display,
+and put the button on the right.
+
+00:00:21.120 --> 00:00:23.960
+The agent lays out the parts
+in three dimensions,
+
+00:00:24.000 --> 00:00:26.600
+routes the wires, and writes the firmware.
+
+00:00:26.780 --> 00:00:30.150
+I can inspect the code and run it
+in the Mac simulator.
+
+00:00:32.140 --> 00:00:34.280
+Now I scan this code with my iPhone.
+
+00:00:34.460 --> 00:00:36.560
+The two devices pair directly,
+
+00:00:36.600 --> 00:00:40.120
+and I can place the timer on my desk
+in augmented reality.
+
+00:00:42.140 --> 00:00:44.440
+Watch what happens when I tap the button.
+
+00:00:44.500 --> 00:00:47.370
+The simulator on my Mac sees the press,
+
+00:00:47.420 --> 00:00:50.230
+and the countdown starts
+right here on my desk.
+
+00:00:52.140 --> 00:00:54.090
+That button looks a little small.
+
+00:00:54.300 --> 00:00:56.240
+In a live chat with Codex,
+
+00:00:56.290 --> 00:00:59.460
+I share my camera view
+and ask for a wider one.
+
+00:01:01.140 --> 00:01:03.380
+There. Much easier to hit.
+
+00:01:03.570 --> 00:01:05.640
+I can tap it to check the connection,
+
+00:01:05.780 --> 00:01:08.600
+then review the estimated cost
+of the whole build.
+
+00:01:11.200 --> 00:01:13.050
+Before printing the case,
+
+00:01:13.100 --> 00:01:15.380
+I pull the assembly apart
+to check the wire paths.
+
+00:01:15.510 --> 00:01:18.890
+Each layer goes into the same USDZ file.
+
+00:01:23.140 --> 00:01:24.990
+That's VibeHardware.
+
+00:01:25.030 --> 00:01:28.930
+My first test run,
+before I've soldered a single wire.

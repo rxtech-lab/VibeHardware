@@ -1,0 +1,40 @@
+{
+  "revision": 1,
+  "display": true,
+  "parts": [
+    { "id": "display", "position": [-23, 10.5, 17] }
+  ],
+  "wires": [
+    { "id": "return", "handles": [[1, 9, 4], [-3, 7, 3]] },
+    {
+      "id": "screenSignal",
+      "start": "button.IN",
+      "end": "display.IN",
+      "handles": [[-5, 7, 5], [13, 3, -1]]
+    },
+    {
+      "id": "screenGround",
+      "start": "button.GND",
+      "end": "display.GND",
+      "handles": [[-4, 4, 8], [12, 4, 4]]
+    }
+  ],
+  "models": [
+    {
+      "id": "button",
+      "name": "Arcade Orange.usdz",
+      "shapes": [
+        { "kind": "cylinder", "size": [10.7, 3.6, 10.7], "center": [0, -2.2, 0], "color": "#263548" },
+        { "kind": "box", "size": [2.5, 1.6, 1.4], "center": [-4.75, -3, -3], "color": "#D8AE64" },
+        { "kind": "box", "size": [2.5, 1.6, 1.4], "center": [-4.75, -3, 3], "color": "#D8AE64" },
+        { "kind": "cylinder", "size": [11.4, 0.6, 11.4], "center": [0, -0.1, 0], "color": "#A8BBCA" },
+        { "kind": "cylinder", "size": [12, 1, 12], "center": [0, 0.7, 0], "color": "#182337" },
+        { "kind": "cylinder", "size": [11.5, 0.3, 11.5], "center": [0, 1.35, 0], "color": "#CFDDE6" },
+        { "kind": "cylinder", "size": [10.6, 0.45, 10.6], "center": [0, 1.625, 0], "color": "#111A29" },
+        { "kind": "cylinder", "size": [8.9, 1.1, 8.9], "center": [0, 2.4, 0], "color": "#D64912" },
+        { "kind": "cylinder", "size": [8.6, 0.35, 8.6], "center": [0, 3.125, 0], "color": "#F7671C" },
+        { "kind": "sphere", "size": [8.6, 1.4, 8.6], "center": [0, 3.3, 0], "color": "#FF801D" }
+      ]
+    }
+  ]
+}

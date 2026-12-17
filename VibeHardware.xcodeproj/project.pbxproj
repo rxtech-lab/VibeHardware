@@ -1,0 +1,784 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01E8535EC7BD632A304FAFA9 /* ProductViewport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A678107F7300AA9340EC13 /* ProductViewport.swift */; };
+		026DDDC49484594A7343A471 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43A6BC7A52C12967AAC01936 /* WelcomeView.swift */; };
+		0296E454228CC301B2020BA6 /* ProgramPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDDF47372CA738711B59B6BD /* ProgramPanel.swift */; };
+		02CC1B638A8B8ABF04E7C876 /* PairingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E2AF22957F7C208936CF4AA /* PairingSheet.swift */; };
+		084F8D2FA09F991F9B13C200 /* Welcome.tsx in Resources */ = {isa = PBXBuildFile; fileRef = BD974A55F2AC6E8AF9EE9273 /* Welcome.tsx */; };
+		0F83B3ACFA6D965062EC4DB1 /* VoiceControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60AF7EDE7CD898925134990 /* VoiceControls.swift */; };
+		16E8E3BE407893E3F4FE0C03 /* VibeHardwareConnection in Frameworks */ = {isa = PBXBuildFile; productRef = 89D7EAD8FB6DF253EFC31981 /* VibeHardwareConnection */; };
+		18190E185CB4FE3C23E07646 /* ModelEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78BE418F5308F02C855F7567 /* ModelEditor.swift */; };
+		1D3D63A290DD534179E86021 /* ExportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31228F4989FFD79DDB286D7B /* ExportSheet.swift */; };
+		1D7772B63E405439863C5F9C /* LiveCallSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F5F062ACECC24218DF5D295 /* LiveCallSheet.swift */; };
+		24F79F3B42BFB08383BF8666 /* LiveVoicePeer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 786800B838F5E33549CD2AB2 /* LiveVoicePeer.swift */; };
+		2CA355C6A4B210F71D95B999 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 0B675C55CEE7F071A61BFEEF /* WebRTC */; };
+		3E4C9EBCA648387A161BB698 /* VibeHardwareAgent in Frameworks */ = {isa = PBXBuildFile; productRef = AD6CFF4062A8B1A6AC025132 /* VibeHardwareAgent */; };
+		3FA329ACF0EFBFEA0BA48473 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = DF5956C068EC67E0FA10FAB2 /* AppIcon.icon */; };
+		3FF3D449F224E7AA1E41AED1 /* VibeHardwareSimulator in Frameworks */ = {isa = PBXBuildFile; productRef = B38BA7F93E866C9B213E4AF6 /* VibeHardwareSimulator */; };
+		409DC515288176342EDD174B /* VibeHardwareCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9C7D38B5DEFED5E28AE46F9B /* VibeHardwareCore */; };
+		418B31C9BB96413C6C261948 /* ScannerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09DDCDC14D1B3352871517B9 /* ScannerScreen.swift */; };
+		41FF309DA3B2D2393DFD4D35 /* VibeHardwareConnection in Frameworks */ = {isa = PBXBuildFile; productRef = 3060DA4A9A58E4094AFEC8F9 /* VibeHardwareConnection */; };
+		4921D12D39F52C4E86BB3387 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = DF5956C068EC67E0FA10FAB2 /* AppIcon.icon */; };
+		4EE622D3DE22EBFAFC253181 /* ProposalSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78141A183F870C25262BBBF4 /* ProposalSheet.swift */; };
+		5B014DD1CC75B1117F1CC3D9 /* WiringSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE58AA6A24D490C9379A6ABF /* WiringSheet.swift */; };
+		5F5109E31D16D9CD38C8BC12 /* VibeHardwareRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = B1E0DBFD98EC99A2AADE3D3E /* VibeHardwareRenderer */; };
+		6328E6918C849E15F09AA1BD /* MotionSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 38D00163A9653364B036D4C1 /* MotionSwiftUI */; };
+		639A4F85E1D740836D9EE57B /* LiveCall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B72178738C37132E5C4ED76 /* LiveCall.swift */; };
+		65B82AFB81B93205477B7320 /* MotionSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 2A34A92F27DCF5329FE4A9FE /* MotionSwiftUI */; };
+		69AD2AD528878D1F261BD8F8 /* ChatModelControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08408BB60E3EB61A4F376B5 /* ChatModelControls.swift */; };
+		70271C66F8C4168ECC47D459 /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29A7BFB8E0F320A7F02BB0BF /* Studio.swift */; };
+		7C5D34E9B0C7F322B6238B8E /* VibeHardwareCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8134EF9573A9DEBD914AA92F /* VibeHardwareCore */; };
+		815550265B5496DB28CB4A13 /* Workspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 753ED910818443471CD42D4F /* Workspace.swift */; };
+		92B6639B5F426723594F3124 /* DeskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FE9A9253C77F588CE2AB7E9 /* DeskView.swift */; };
+		92CC363B8DE96BBEFDDE2D65 /* VibeHardwareRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = 02555F6CBD4D6EBA0F62B001 /* VibeHardwareRenderer */; };
+		95CC0DA6A503D041E0C97D3C /* DictationButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69EB60FDFC218E4C2C7A631B /* DictationButton.swift */; };
+		9F090F7681926E6CAAE5283B /* ChatWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90A003B5CFE22E397453F0B6 /* ChatWindow.swift */; };
+		A6FE3FDB00D2BEEE91573E5B /* AssemblySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E759CE4EB970293F328B38CF /* AssemblySheet.swift */; };
+		A7F1EEC09A8372367F9AB0A3 /* DesignLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = C163682CA7E7DF3E37AC2811 /* DesignLibrary.swift */; };
+		AFA909D650CF81839A0076A6 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43A6BC7A52C12967AAC01936 /* WelcomeView.swift */; };
+		C0DA6AEA9FA495903899D6D8 /* LiveDesignCall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F91BF3FB6A623FF8CD2F1B4 /* LiveDesignCall.swift */; };
+		C4B3930C7D3AF2CCDC1EB325 /* DesignHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 195EA123EC90763B6EAB3EA2 /* DesignHome.swift */; };
+		C67142EA402373A93C941A38 /* VibeHardwareMobileApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F8AC5A73C0D8D14D8A0904 /* VibeHardwareMobileApp.swift */; };
+		C7CD21DF54C7C1402C6B1AFD /* VibeHardwareSimulator in Frameworks */ = {isa = PBXBuildFile; productRef = DA28A9BBA04DCFC035D4AC32 /* VibeHardwareSimulator */; };
+		C80B8AA496FAEDFF2C92978F /* ProductEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D96D51FCEFDF8B677B0CA3FE /* ProductEditor.swift */; };
+		CB0A0A77EF61BB88F34F6D07 /* VibeHardwareApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BDE0CA9AC36E94E39C6E8D3 /* VibeHardwareApp.swift */; };
+		CD41E906F109D321BBB33BDB /* Welcome.tsx in Resources */ = {isa = PBXBuildFile; fileRef = BD974A55F2AC6E8AF9EE9273 /* Welcome.tsx */; };
+		CEA05A21537AFFC3E076B984 /* LiveVoicePeer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 786800B838F5E33549CD2AB2 /* LiveVoicePeer.swift */; };
+		DA77BFD88AA5B06B3B661ED0 /* LiveCodexSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C57F451D8F61D72C36166F9 /* LiveCodexSession.swift */; };
+		DC3DD354C067DF2E2CB664AF /* PartInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 722F0741E4E1E87A69AC9030 /* PartInspector.swift */; };
+		DF9390D030D448EE0086FD96 /* AudioTestSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF9390CF30D448EE0086FD96 /* AudioTestSheet.swift */; };
+		DF9390D130D448EE0086FD96 /* AudioTestSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF9390CF30D448EE0086FD96 /* AudioTestSheet.swift */; };
+		E9105ADC204F58FAB161F261 /* RxAgentSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 11B35219E3E93C6FF62B83D0 /* RxAgentSDK */; };
+		EB2D38F9CAA12D92B948D586 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 8B20571F63919FC9A13E8822 /* WebRTC */; };
+		F7F20C79001872A15DD12435 /* VibeHardwareExport in Frameworks */ = {isa = PBXBuildFile; productRef = 6A7233F2F5BF1DEE06C5E232 /* VibeHardwareExport */; };
+		F875FE68C9324086B4832FB5 /* HardwareChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 701F0FDD99ED7C5D8AD5E879 /* HardwareChat.swift */; };
+		F9E87D221D4D66FDB28702CA /* CircuitWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A928FACE3EE57A6AB4B076 /* CircuitWorkspace.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		09DDCDC14D1B3352871517B9 /* ScannerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerScreen.swift; sourceTree = "<group>"; };
+		195EA123EC90763B6EAB3EA2 /* DesignHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignHome.swift; sourceTree = "<group>"; };
+		1CF4B2601ADF8106C8E2D87A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		29A7BFB8E0F320A7F02BB0BF /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
+		2B72178738C37132E5C4ED76 /* LiveCall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveCall.swift; sourceTree = "<group>"; };
+		2C57F451D8F61D72C36166F9 /* LiveCodexSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveCodexSession.swift; sourceTree = "<group>"; };
+		2FE9A9253C77F588CE2AB7E9 /* DeskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeskView.swift; sourceTree = "<group>"; };
+		31228F4989FFD79DDB286D7B /* ExportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportSheet.swift; sourceTree = "<group>"; };
+		39F62B40339539F522187946 /* VibeHardware.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VibeHardware.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3E2AF22957F7C208936CF4AA /* PairingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingSheet.swift; sourceTree = "<group>"; };
+		43A6BC7A52C12967AAC01936 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		49069D9796AAD72D462CD4BF /* VibeHardwareMobile.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VibeHardwareMobile.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		57A678107F7300AA9340EC13 /* ProductViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductViewport.swift; sourceTree = "<group>"; };
+		69EB60FDFC218E4C2C7A631B /* DictationButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationButton.swift; sourceTree = "<group>"; };
+		701F0FDD99ED7C5D8AD5E879 /* HardwareChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareChat.swift; sourceTree = "<group>"; };
+		7113BFE4DC4D613C01C89580 /* Packages */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Packages; sourceTree = SOURCE_ROOT; };
+		722F0741E4E1E87A69AC9030 /* PartInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartInspector.swift; sourceTree = "<group>"; };
+		753ED910818443471CD42D4F /* Workspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspace.swift; sourceTree = "<group>"; };
+		78141A183F870C25262BBBF4 /* ProposalSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProposalSheet.swift; sourceTree = "<group>"; };
+		786800B838F5E33549CD2AB2 /* LiveVoicePeer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveVoicePeer.swift; sourceTree = "<group>"; };
+		78BE418F5308F02C855F7567 /* ModelEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelEditor.swift; sourceTree = "<group>"; };
+		7F5F062ACECC24218DF5D295 /* LiveCallSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveCallSheet.swift; sourceTree = "<group>"; };
+		8BDE0CA9AC36E94E39C6E8D3 /* VibeHardwareApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibeHardwareApp.swift; sourceTree = "<group>"; };
+		90A003B5CFE22E397453F0B6 /* ChatWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatWindow.swift; sourceTree = "<group>"; };
+		9F91BF3FB6A623FF8CD2F1B4 /* LiveDesignCall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDesignCall.swift; sourceTree = "<group>"; };
+		A2F8AC5A73C0D8D14D8A0904 /* VibeHardwareMobileApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibeHardwareMobileApp.swift; sourceTree = "<group>"; };
+		AE58AA6A24D490C9379A6ABF /* WiringSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiringSheet.swift; sourceTree = "<group>"; };
+		B08408BB60E3EB61A4F376B5 /* ChatModelControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModelControls.swift; sourceTree = "<group>"; };
+		BB8EFE874BAF3FDE98AB7847 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		BD974A55F2AC6E8AF9EE9273 /* Welcome.tsx */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.typescript; path = Welcome.tsx; sourceTree = "<group>"; };
+		C163682CA7E7DF3E37AC2811 /* DesignLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignLibrary.swift; sourceTree = "<group>"; };
+		C4DACB565E737798BC1946E6 /* VibeHardware.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VibeHardware.entitlements; sourceTree = "<group>"; };
+		D96D51FCEFDF8B677B0CA3FE /* ProductEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductEditor.swift; sourceTree = "<group>"; };
+		D9A928FACE3EE57A6AB4B076 /* CircuitWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitWorkspace.swift; sourceTree = "<group>"; };
+		DF5956C068EC67E0FA10FAB2 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		DF9390CF30D448EE0086FD96 /* AudioTestSheet.swift */ = {isa = PBXFileReference; path = AudioTestSheet.swift; sourceTree = "<group>"; };
+		E60AF7EDE7CD898925134990 /* VoiceControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceControls.swift; sourceTree = "<group>"; };
+		E759CE4EB970293F328B38CF /* AssemblySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssemblySheet.swift; sourceTree = "<group>"; };
+		EDDF47372CA738711B59B6BD /* ProgramPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramPanel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0986586F4587816234CCFBBA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2CA355C6A4B210F71D95B999 /* WebRTC in Frameworks */,
+				6328E6918C849E15F09AA1BD /* MotionSwiftUI in Frameworks */,
+				7C5D34E9B0C7F322B6238B8E /* VibeHardwareCore in Frameworks */,
+				92CC363B8DE96BBEFDDE2D65 /* VibeHardwareRenderer in Frameworks */,
+				16E8E3BE407893E3F4FE0C03 /* VibeHardwareConnection in Frameworks */,
+				3FF3D449F224E7AA1E41AED1 /* VibeHardwareSimulator in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2FED1D9A7834D8FAB5D44353 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EB2D38F9CAA12D92B948D586 /* WebRTC in Frameworks */,
+				65B82AFB81B93205477B7320 /* MotionSwiftUI in Frameworks */,
+				E9105ADC204F58FAB161F261 /* RxAgentSDK in Frameworks */,
+				409DC515288176342EDD174B /* VibeHardwareCore in Frameworks */,
+				5F5109E31D16D9CD38C8BC12 /* VibeHardwareRenderer in Frameworks */,
+				C7CD21DF54C7C1402C6B1AFD /* VibeHardwareSimulator in Frameworks */,
+				41FF309DA3B2D2393DFD4D35 /* VibeHardwareConnection in Frameworks */,
+				3E4C9EBCA648387A161BB698 /* VibeHardwareAgent in Frameworks */,
+				F7F20C79001872A15DD12435 /* VibeHardwareExport in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		38E300820A8BD76142D27DD9 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				786800B838F5E33549CD2AB2 /* LiveVoicePeer.swift */,
+				43A6BC7A52C12967AAC01936 /* WelcomeView.swift */,
+				DF9390CF30D448EE0086FD96 /* AudioTestSheet.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		3F820C95A4114802FBC98DED /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				1CF4B2601ADF8106C8E2D87A /* Info.plist */,
+				C4DACB565E737798BC1946E6 /* VibeHardware.entitlements */,
+				8BDE0CA9AC36E94E39C6E8D3 /* VibeHardwareApp.swift */,
+				42E930B0926DFBE37331838C /* Assistant */,
+				6CEB64A7261401D7B8DD89B8 /* Editor */,
+				570EB5567559E2E23136E67C /* Inspector */,
+				40D266F00954320563F259BB /* Workspace */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		40D266F00954320563F259BB /* Workspace */ = {
+			isa = PBXGroup;
+			children = (
+				3E2AF22957F7C208936CF4AA /* PairingSheet.swift */,
+				57A678107F7300AA9340EC13 /* ProductViewport.swift */,
+				29A7BFB8E0F320A7F02BB0BF /* Studio.swift */,
+				753ED910818443471CD42D4F /* Workspace.swift */,
+			);
+			path = Workspace;
+			sourceTree = "<group>";
+		};
+		42E930B0926DFBE37331838C /* Assistant */ = {
+			isa = PBXGroup;
+			children = (
+				B08408BB60E3EB61A4F376B5 /* ChatModelControls.swift */,
+				90A003B5CFE22E397453F0B6 /* ChatWindow.swift */,
+				69EB60FDFC218E4C2C7A631B /* DictationButton.swift */,
+				701F0FDD99ED7C5D8AD5E879 /* HardwareChat.swift */,
+				2C57F451D8F61D72C36166F9 /* LiveCodexSession.swift */,
+				9F91BF3FB6A623FF8CD2F1B4 /* LiveDesignCall.swift */,
+				78141A183F870C25262BBBF4 /* ProposalSheet.swift */,
+				E60AF7EDE7CD898925134990 /* VoiceControls.swift */,
+			);
+			path = Assistant;
+			sourceTree = "<group>";
+		};
+		570EB5567559E2E23136E67C /* Inspector */ = {
+			isa = PBXGroup;
+			children = (
+				E759CE4EB970293F328B38CF /* AssemblySheet.swift */,
+				31228F4989FFD79DDB286D7B /* ExportSheet.swift */,
+				78BE418F5308F02C855F7567 /* ModelEditor.swift */,
+				722F0741E4E1E87A69AC9030 /* PartInspector.swift */,
+				D96D51FCEFDF8B677B0CA3FE /* ProductEditor.swift */,
+				AE58AA6A24D490C9379A6ABF /* WiringSheet.swift */,
+			);
+			path = Inspector;
+			sourceTree = "<group>";
+		};
+		6CEB64A7261401D7B8DD89B8 /* Editor */ = {
+			isa = PBXGroup;
+			children = (
+				EDDF47372CA738711B59B6BD /* ProgramPanel.swift */,
+			);
+			path = Editor;
+			sourceTree = "<group>";
+		};
+		75E89FA19AA65A585D3E32AD /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				77916078C7815F1DBD923D7F /* iPhone */,
+				3F820C95A4114802FBC98DED /* Mac */,
+				38E300820A8BD76142D27DD9 /* Shared */,
+			);
+			path = Apps;
+			sourceTree = "<group>";
+		};
+		77916078C7815F1DBD923D7F /* iPhone */ = {
+			isa = PBXGroup;
+			children = (
+				D9A928FACE3EE57A6AB4B076 /* CircuitWorkspace.swift */,
+				195EA123EC90763B6EAB3EA2 /* DesignHome.swift */,
+				C163682CA7E7DF3E37AC2811 /* DesignLibrary.swift */,
+				2FE9A9253C77F588CE2AB7E9 /* DeskView.swift */,
+				BB8EFE874BAF3FDE98AB7847 /* Info.plist */,
+				2B72178738C37132E5C4ED76 /* LiveCall.swift */,
+				7F5F062ACECC24218DF5D295 /* LiveCallSheet.swift */,
+				09DDCDC14D1B3352871517B9 /* ScannerScreen.swift */,
+				A2F8AC5A73C0D8D14D8A0904 /* VibeHardwareMobileApp.swift */,
+			);
+			path = iPhone;
+			sourceTree = "<group>";
+		};
+		A2B799431867674F72196E58 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				DF5956C068EC67E0FA10FAB2 /* AppIcon.icon */,
+				BD974A55F2AC6E8AF9EE9273 /* Welcome.tsx */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		BD11951B99A44FCCB7D1D0DA /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				7113BFE4DC4D613C01C89580 /* Packages */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		D74307492A169D80BD3C6595 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				39F62B40339539F522187946 /* VibeHardware.app */,
+				49069D9796AAD72D462CD4BF /* VibeHardwareMobile.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DA883E33042389814DCFC5A6 = {
+			isa = PBXGroup;
+			children = (
+				75E89FA19AA65A585D3E32AD /* Apps */,
+				BD11951B99A44FCCB7D1D0DA /* Packages */,
+				A2B799431867674F72196E58 /* Resources */,
+				D74307492A169D80BD3C6595 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		59CFF08A44A0BD599E8E98E4 /* VibeHardware */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 57246544E817D3BA531BA6D7 /* Build configuration list for PBXNativeTarget "VibeHardware" */;
+			buildPhases = (
+				FEBB0868B5F6DBE814967452 /* Sources */,
+				1C7A0715A56D9B01C123D713 /* Resources */,
+				2FED1D9A7834D8FAB5D44353 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VibeHardware;
+			packageProductDependencies = (
+				8B20571F63919FC9A13E8822 /* WebRTC */,
+				2A34A92F27DCF5329FE4A9FE /* MotionSwiftUI */,
+				11B35219E3E93C6FF62B83D0 /* RxAgentSDK */,
+				9C7D38B5DEFED5E28AE46F9B /* VibeHardwareCore */,
+				B1E0DBFD98EC99A2AADE3D3E /* VibeHardwareRenderer */,
+				DA28A9BBA04DCFC035D4AC32 /* VibeHardwareSimulator */,
+				3060DA4A9A58E4094AFEC8F9 /* VibeHardwareConnection */,
+				AD6CFF4062A8B1A6AC025132 /* VibeHardwareAgent */,
+				6A7233F2F5BF1DEE06C5E232 /* VibeHardwareExport */,
+			);
+			productName = VibeHardware;
+			productReference = 39F62B40339539F522187946 /* VibeHardware.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F4F97D35C8D6ED1F9375BE5A /* VibeHardwareMobile */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 908F180C5E1C1E53A90D4F5F /* Build configuration list for PBXNativeTarget "VibeHardwareMobile" */;
+			buildPhases = (
+				871A4BD03FFCEF138A0359E6 /* Sources */,
+				A13DCF4687666F8E81F09AA7 /* Resources */,
+				0986586F4587816234CCFBBA /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VibeHardwareMobile;
+			packageProductDependencies = (
+				0B675C55CEE7F071A61BFEEF /* WebRTC */,
+				38D00163A9653364B036D4C1 /* MotionSwiftUI */,
+				8134EF9573A9DEBD914AA92F /* VibeHardwareCore */,
+				02555F6CBD4D6EBA0F62B001 /* VibeHardwareRenderer */,
+				89D7EAD8FB6DF253EFC31981 /* VibeHardwareConnection */,
+				B38BA7F93E866C9B213E4AF6 /* VibeHardwareSimulator */,
+			);
+			productName = VibeHardwareMobile;
+			productReference = 49069D9796AAD72D462CD4BF /* VibeHardwareMobile.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1A656C65072B9BCD5C5C94FB /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					59CFF08A44A0BD599E8E98E4 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F07FCECB0330E337DC8D1890 /* Build configuration list for PBXProject "VibeHardware" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = DA883E33042389814DCFC5A6;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C1D92BE629D262F305D3E0DD /* XCRemoteSwiftPackageReference "MotionSwift" */,
+				671B677CFBD47B744F70D7F1 /* XCRemoteSwiftPackageReference "RxAgentSDK" */,
+				A0151E518ABDF3E8C4E475EB /* XCRemoteSwiftPackageReference "WebRTC" */,
+				C585B7F388FAC5BF3722863A /* XCLocalSwiftPackageReference "Packages" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D74307492A169D80BD3C6595 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				59CFF08A44A0BD599E8E98E4 /* VibeHardware */,
+				F4F97D35C8D6ED1F9375BE5A /* VibeHardwareMobile */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1C7A0715A56D9B01C123D713 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4921D12D39F52C4E86BB3387 /* AppIcon.icon in Resources */,
+				CD41E906F109D321BBB33BDB /* Welcome.tsx in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A13DCF4687666F8E81F09AA7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3FA329ACF0EFBFEA0BA48473 /* AppIcon.icon in Resources */,
+				084F8D2FA09F991F9B13C200 /* Welcome.tsx in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		871A4BD03FFCEF138A0359E6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F9E87D221D4D66FDB28702CA /* CircuitWorkspace.swift in Sources */,
+				C4B3930C7D3AF2CCDC1EB325 /* DesignHome.swift in Sources */,
+				A7F1EEC09A8372367F9AB0A3 /* DesignLibrary.swift in Sources */,
+				92B6639B5F426723594F3124 /* DeskView.swift in Sources */,
+				639A4F85E1D740836D9EE57B /* LiveCall.swift in Sources */,
+				1D7772B63E405439863C5F9C /* LiveCallSheet.swift in Sources */,
+				CEA05A21537AFFC3E076B984 /* LiveVoicePeer.swift in Sources */,
+				418B31C9BB96413C6C261948 /* ScannerScreen.swift in Sources */,
+				DF9390D030D448EE0086FD96 /* AudioTestSheet.swift in Sources */,
+				C67142EA402373A93C941A38 /* VibeHardwareMobileApp.swift in Sources */,
+				026DDDC49484594A7343A471 /* WelcomeView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FEBB0868B5F6DBE814967452 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A6FE3FDB00D2BEEE91573E5B /* AssemblySheet.swift in Sources */,
+				69AD2AD528878D1F261BD8F8 /* ChatModelControls.swift in Sources */,
+				9F090F7681926E6CAAE5283B /* ChatWindow.swift in Sources */,
+				95CC0DA6A503D041E0C97D3C /* DictationButton.swift in Sources */,
+				1D3D63A290DD534179E86021 /* ExportSheet.swift in Sources */,
+				F875FE68C9324086B4832FB5 /* HardwareChat.swift in Sources */,
+				DA77BFD88AA5B06B3B661ED0 /* LiveCodexSession.swift in Sources */,
+				C0DA6AEA9FA495903899D6D8 /* LiveDesignCall.swift in Sources */,
+				24F79F3B42BFB08383BF8666 /* LiveVoicePeer.swift in Sources */,
+				18190E185CB4FE3C23E07646 /* ModelEditor.swift in Sources */,
+				02CC1B638A8B8ABF04E7C876 /* PairingSheet.swift in Sources */,
+				DC3DD354C067DF2E2CB664AF /* PartInspector.swift in Sources */,
+				C80B8AA496FAEDFF2C92978F /* ProductEditor.swift in Sources */,
+				01E8535EC7BD632A304FAFA9 /* ProductViewport.swift in Sources */,
+				0296E454228CC301B2020BA6 /* ProgramPanel.swift in Sources */,
+				4EE622D3DE22EBFAFC253181 /* ProposalSheet.swift in Sources */,
+				70271C66F8C4168ECC47D459 /* Studio.swift in Sources */,
+				CB0A0A77EF61BB88F34F6D07 /* VibeHardwareApp.swift in Sources */,
+				0F83B3ACFA6D965062EC4DB1 /* VoiceControls.swift in Sources */,
+				DF9390D130D448EE0086FD96 /* AudioTestSheet.swift in Sources */,
+				AFA909D650CF81839A0076A6 /* WelcomeView.swift in Sources */,
+				5B014DD1CC75B1117F1CC3D9 /* WiringSheet.swift in Sources */,
+				815550265B5496DB28CB4A13 /* Workspace.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		21C9B9EA152160DD38666734 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		3FBE258C792545B3AD5990AC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/Mac/VibeHardware.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Apps/Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rxlab.VibeHardware;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		665748B755C5A333DEB447E0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Apps/iPhone/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rxlab.VibeHardwareMobile;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		8247C231F9761F3F0216783A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Apps/iPhone/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rxlab.VibeHardwareMobile;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		D43D0B423A507300B122DEBC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Apps/Mac/VibeHardware.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Apps/Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rxlab.VibeHardware;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		F2413D7EF13DEFB2B0C64BFA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		57246544E817D3BA531BA6D7 /* Build configuration list for PBXNativeTarget "VibeHardware" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D43D0B423A507300B122DEBC /* Debug */,
+				3FBE258C792545B3AD5990AC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		908F180C5E1C1E53A90D4F5F /* Build configuration list for PBXNativeTarget "VibeHardwareMobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8247C231F9761F3F0216783A /* Debug */,
+				665748B755C5A333DEB447E0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F07FCECB0330E337DC8D1890 /* Build configuration list for PBXProject "VibeHardware" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F2413D7EF13DEFB2B0C64BFA /* Debug */,
+				21C9B9EA152160DD38666734 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C585B7F388FAC5BF3722863A /* XCLocalSwiftPackageReference "Packages" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		671B677CFBD47B744F70D7F1 /* XCRemoteSwiftPackageReference "RxAgentSDK" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rxtech-lab/RxAgentSDK.git";
+			requirement = {
+				kind = exactVersion;
+				version = 1.9.1;
+			};
+		};
+		A0151E518ABDF3E8C4E475EB /* XCRemoteSwiftPackageReference "WebRTC" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stasel/WebRTC";
+			requirement = {
+				kind = exactVersion;
+				version = 156.0.0;
+			};
+		};
+		C1D92BE629D262F305D3E0DD /* XCRemoteSwiftPackageReference "MotionSwift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rxtech-lab/MotionSwift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 1.4.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		02555F6CBD4D6EBA0F62B001 /* VibeHardwareRenderer */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareRenderer;
+		};
+		0B675C55CEE7F071A61BFEEF /* WebRTC */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A0151E518ABDF3E8C4E475EB /* XCRemoteSwiftPackageReference "WebRTC" */;
+			productName = WebRTC;
+		};
+		11B35219E3E93C6FF62B83D0 /* RxAgentSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 671B677CFBD47B744F70D7F1 /* XCRemoteSwiftPackageReference "RxAgentSDK" */;
+			productName = RxAgentSDK;
+		};
+		2A34A92F27DCF5329FE4A9FE /* MotionSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1D92BE629D262F305D3E0DD /* XCRemoteSwiftPackageReference "MotionSwift" */;
+			productName = MotionSwiftUI;
+		};
+		3060DA4A9A58E4094AFEC8F9 /* VibeHardwareConnection */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareConnection;
+		};
+		38D00163A9653364B036D4C1 /* MotionSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1D92BE629D262F305D3E0DD /* XCRemoteSwiftPackageReference "MotionSwift" */;
+			productName = MotionSwiftUI;
+		};
+		6A7233F2F5BF1DEE06C5E232 /* VibeHardwareExport */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareExport;
+		};
+		8134EF9573A9DEBD914AA92F /* VibeHardwareCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareCore;
+		};
+		89D7EAD8FB6DF253EFC31981 /* VibeHardwareConnection */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareConnection;
+		};
+		8B20571F63919FC9A13E8822 /* WebRTC */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A0151E518ABDF3E8C4E475EB /* XCRemoteSwiftPackageReference "WebRTC" */;
+			productName = WebRTC;
+		};
+		9C7D38B5DEFED5E28AE46F9B /* VibeHardwareCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareCore;
+		};
+		AD6CFF4062A8B1A6AC025132 /* VibeHardwareAgent */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareAgent;
+		};
+		B1E0DBFD98EC99A2AADE3D3E /* VibeHardwareRenderer */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareRenderer;
+		};
+		B38BA7F93E866C9B213E4AF6 /* VibeHardwareSimulator */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareSimulator;
+		};
+		DA28A9BBA04DCFC035D4AC32 /* VibeHardwareSimulator */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VibeHardwareSimulator;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 1A656C65072B9BCD5C5C94FB /* Project object */;
+}
