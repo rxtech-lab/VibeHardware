@@ -1,3 +1,4 @@
+import Sparkle
 import SwiftUI
 import TipKit
 import UniformTypeIdentifiers
@@ -31,6 +32,17 @@ struct HardwareDocument: FileDocument {
 @main
 struct VibeHardwareApp: App {
     @State private var settings = HardwareChat()
+    private let updates: SPUStandardUpdaterController? = {
+        #if DEBUG
+        return nil
+        #else
+        guard let key = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String,
+              Data(base64Encoded: key)?.count == 32,
+              let feed = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
+              let url = URL(string: feed), url.scheme == "https", url.host != nil else { return nil }
+        return SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        #endif
+    }()
 
     init() {
         try? Tips.configure()
@@ -42,11 +54,29 @@ struct VibeHardwareApp: App {
                 .frame(minWidth: 1030, minHeight: 650)
         }
         .defaultSize(width: 1350, height: 850)
-        .commands { CircuitCommands() }
+        .commands {
+            CircuitCommands()
+            CommandGroup(after: .appInfo) {
+                if let updates {
+                    CheckForUpdatesButton(controller: updates)
+                }
+            }
+        }
 
         Settings {
             AgentSettings(chat: settings)
         }
+    }
+}
+
+private struct CheckForUpdatesButton: View {
+    let controller: SPUStandardUpdaterController
+    @State private var canCheck = false
+
+    var body: some View {
+        Button("Check for Updates…") { controller.checkForUpdates(nil) }
+            .disabled(!canCheck)
+            .onReceive(controller.updater.publisher(for: \.canCheckForUpdates)) { canCheck = $0 }
     }
 }
 

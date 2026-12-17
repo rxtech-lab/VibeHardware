@@ -26,6 +26,7 @@
 		418B31C9BB96413C6C261948 /* ScannerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09DDCDC14D1B3352871517B9 /* ScannerScreen.swift */; };
 		41FF309DA3B2D2393DFD4D35 /* VibeHardwareConnection in Frameworks */ = {isa = PBXBuildFile; productRef = 3060DA4A9A58E4094AFEC8F9 /* VibeHardwareConnection */; };
 		4921D12D39F52C4E86BB3387 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = DF5956C068EC67E0FA10FAB2 /* AppIcon.icon */; };
+		4CDB38D2B71FA06D309180A3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = E64234CFF911E381F823643B /* Sparkle */; };
 		4EE622D3DE22EBFAFC253181 /* ProposalSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78141A183F870C25262BBBF4 /* ProposalSheet.swift */; };
 		5B014DD1CC75B1117F1CC3D9 /* WiringSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE58AA6A24D490C9379A6ABF /* WiringSheet.swift */; };
 		5F5109E31D16D9CD38C8BC12 /* VibeHardwareRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = B1E0DBFD98EC99A2AADE3D3E /* VibeHardwareRenderer */; };
@@ -131,6 +132,7 @@
 				41FF309DA3B2D2393DFD4D35 /* VibeHardwareConnection in Frameworks */,
 				3E4C9EBCA648387A161BB698 /* VibeHardwareAgent in Frameworks */,
 				F7F20C79001872A15DD12435 /* VibeHardwareExport in Frameworks */,
+				4CDB38D2B71FA06D309180A3 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -296,6 +298,7 @@
 				3060DA4A9A58E4094AFEC8F9 /* VibeHardwareConnection */,
 				AD6CFF4062A8B1A6AC025132 /* VibeHardwareAgent */,
 				6A7233F2F5BF1DEE06C5E232 /* VibeHardwareExport */,
+				E64234CFF911E381F823643B /* Sparkle */,
 			);
 			productName = VibeHardware;
 			productReference = 39F62B40339539F522187946 /* VibeHardware.app */;
@@ -357,6 +360,7 @@
 			packageReferences = (
 				C1D92BE629D262F305D3E0DD /* XCRemoteSwiftPackageReference "MotionSwift" */,
 				671B677CFBD47B744F70D7F1 /* XCRemoteSwiftPackageReference "RxAgentSDK" */,
+				1819CB6289A20867E6FEA3CC /* XCRemoteSwiftPackageReference "Sparkle" */,
 				A0151E518ABDF3E8C4E475EB /* XCRemoteSwiftPackageReference "WebRTC" */,
 				C585B7F388FAC5BF3722863A /* XCLocalSwiftPackageReference "Packages" */,
 			);
@@ -697,6 +701,14 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		1819CB6289A20867E6FEA3CC /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.1;
+			};
+		};
 		671B677CFBD47B744F70D7F1 /* XCRemoteSwiftPackageReference "RxAgentSDK" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/rxtech-lab/RxAgentSDK.git";
@@ -788,6 +800,11 @@
 		DA28A9BBA04DCFC035D4AC32 /* VibeHardwareSimulator */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = VibeHardwareSimulator;
+		};
+		E64234CFF911E381F823643B /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1819CB6289A20867E6FEA3CC /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

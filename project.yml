@@ -5,6 +5,9 @@ options:
     iOS: "18.0"
   createIntermediateGroups: true
 packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
   WebRTC:
     url: https://github.com/stasel/WebRTC
     exactVersion: 156.0.0
@@ -48,6 +51,12 @@ targets:
       path: Apps/Mac/Info.plist
       properties:
         CFBundleDisplayName: VibeHardware
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SUFeedURL: $(SPARKLE_FEED_URL)
+        SUPublicEDKey: $(SPARKLE_PUBLIC_ED_KEY)
+        SURequireSignedFeed: true
+        SUVerifyUpdateBeforeExtraction: true
         NSPrincipalClass: NSApplication
         NSMicrophoneUsageDescription: Dictate design requests or talk to Codex during a live design call.
         NSDocumentsFolderUsageDescription: Open and save your hardware designs.
@@ -78,6 +87,7 @@ targets:
       - package: RxAgentSDK
       - package: VibeHardwareKit
         products: [VibeHardwareCore, VibeHardwareRenderer, VibeHardwareSimulator, VibeHardwareConnection, VibeHardwareAgent, VibeHardwareExport]
+      - package: Sparkle
   VibeHardwareMobile:
     type: application
     platform: iOS
