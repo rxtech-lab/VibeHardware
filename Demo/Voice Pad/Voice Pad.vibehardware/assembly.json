@@ -1,0 +1,122 @@
+{
+  "anode" : {
+    "instruction" : "Connect resistor 2 to led A.",
+    "layer" : "Wiring",
+    "offset" : [
+      0,
+      10,
+      0
+    ],
+    "step" : 10
+  },
+  "base" : {
+    "instruction" : "Place the base on a flat surface.",
+    "layer" : "Enclosure",
+    "offset" : [
+      0,
+      -7,
+      0
+    ],
+    "step" : 1
+  },
+  "breadboard" : {
+    "instruction" : "Center the breadboard on the base.",
+    "layer" : "Base",
+    "offset" : [
+      0,
+      8,
+      0
+    ],
+    "step" : 2
+  },
+  "button" : {
+    "instruction" : "Place the momentary button across two isolated rows.",
+    "layer" : "Electronics",
+    "offset" : [
+      0,
+      25,
+      0
+    ],
+    "step" : 4
+  },
+  "drive" : {
+    "instruction" : "Connect pico GP15 to resistor 1.",
+    "layer" : "Wiring",
+    "offset" : [
+      0,
+      10,
+      0
+    ],
+    "step" : 9
+  },
+  "ground" : {
+    "instruction" : "Connect led K to pico GND23.",
+    "layer" : "Wiring",
+    "offset" : [
+      0,
+      10,
+      0
+    ],
+    "step" : 11
+  },
+  "led" : {
+    "instruction" : "Orient the long lead toward the resistor.",
+    "layer" : "Electronics",
+    "offset" : [
+      0,
+      25,
+      0
+    ],
+    "step" : 5
+  },
+  "lid" : {
+    "instruction" : "Check the wires for clearance before fitting the cover.",
+    "layer" : "Enclosure",
+    "offset" : [
+      0,
+      43,
+      0
+    ],
+    "step" : 12
+  },
+  "pico" : {
+    "instruction" : "Seat the Pico with its USB connector facing left.",
+    "layer" : "Controller",
+    "offset" : [
+      0,
+      20,
+      0
+    ],
+    "step" : 3
+  },
+  "resistor" : {
+    "instruction" : "Insert the series resistor beside the LED.",
+    "layer" : "Electronics",
+    "offset" : [
+      0,
+      25,
+      0
+    ],
+    "step" : 6
+  },
+  "return" : {
+    "instruction" : "Connect pico GND18 to button GND.",
+    "layer" : "Wiring",
+    "offset" : [
+      0,
+      10,
+      0
+    ],
+    "step" : 8
+  },
+  "signal" : {
+    "instruction" : "Connect pico GP14 to button IN.",
+    "layer" : "Wiring",
+    "offset" : [
+      0,
+      10,
+      0
+    ],
+    "step" : 7
+  }
+}

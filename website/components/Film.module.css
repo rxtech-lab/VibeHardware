@@ -1,0 +1,83 @@
+.player {
+  background: #10191d;
+  color: #fff;
+  container-type: inline-size;
+}
+.player:fullscreen {
+  display: grid;
+  place-content: center;
+  background: #000;
+}
+.player:fullscreen .picture { width: min(100vw, (100dvh - 56px) * 16 / 9); }
+.picture {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  container-type: inline-size;
+}
+.picture canvas { display: block; width: 100%; height: auto; }
+.caption, .notice {
+  position: absolute;
+  max-width: 95%;
+  padding: .2em .55em;
+  background: #080c0fe0;
+  border-radius: .35em;
+  text-align: center;
+  font-size: clamp(13px, 2cqw, 26px);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.caption { bottom: 2.5%; white-space: pre-line; }
+.notice { padding: .6em 1em; font-size: 14px; }
+
+.controls {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding-inline: clamp(4px, 1.6cqw, 18px);
+  background: #131516;
+  font: 500 13px var(--mono);
+}
+.controls button, .controls label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.controls button:hover, .controls label:hover { background: #ffffff1a; }
+.controls label:focus-within, .controls :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.controls select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  color: var(--ink);
+}
+.controls span { margin-inline: clamp(2px, 1cqw, 12px); }
+.controls input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.volume { display: flex; flex-direction: row-reverse; align-items: center; }
+.volume input { display: none; width: 84px; flex: none; }
+
+@media (hover: hover) {
+  @container (min-width: 520px) {
+    .volume:is(:hover, :focus-within) input { display: block; }
+  }
+}
+
+@container (max-width: 420px) {
+  .controls { font-size: 12px; }
+  .controls button, .controls label { width: 38px; height: 40px; }
+  .caption { bottom: 1.5%; white-space: normal; text-wrap: balance; }
+}
