@@ -1,0 +1,3 @@
+[test]
+# Playwright runs the browser specs in tests/ separately.
+root = "./test"

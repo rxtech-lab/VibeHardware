@@ -6,7 +6,7 @@ The Worker accepts one submission per verified RxLab account. Turso stores the a
 
 ## Environment
 
-Run commands from `website/`. Keep credentials in Cloudflare Worker secrets in production and in a gitignored `.dev.vars` for local development. Use separate development credentials and storage. The static export contains no runtime secrets.
+Run commands from `website/` using the Bun version pinned in `package.json`. Keep credentials in Cloudflare Worker secrets in production and in a gitignored `.dev.vars` for local development. Use separate development credentials and storage. The static export contains no runtime secrets.
 
 | Setting | Value |
 | --- | --- |
@@ -25,8 +25,8 @@ Register the exact callback `https://vibehardware.dev/api/auth/callback`. For de
 Apply `worker/schema.sql` to the waitlist database before starting the Worker. Use a private R2 bucket with public access disabled. For a new production bucket, apply the browser upload policy and expire temporary uploads after one day.
 
 ```sh
-npx wrangler r2 bucket cors set vibehardware-designs --file worker/cors.json
-npx wrangler r2 bucket lifecycle add vibehardware-designs ExpirePending pending/ --expire-days 1
+bunx wrangler r2 bucket cors set vibehardware-designs --file worker/cors.json
+bunx wrangler r2 bucket lifecycle add vibehardware-designs ExpirePending pending/ --expire-days 1
 ```
 
 The browser uploads to a five-minute presigned S3 URL under `pending/`. The Worker validates the stored archive, copies the checked version to `designs/`, then inserts the signup. Use the row's `object_key` to retrieve the ZIP privately. If a database outage interrupts the final insert, check for an unreferenced copy before any manual cleanup. Treat submitted firmware and model files as untrusted.
@@ -34,10 +34,12 @@ The browser uploads to a five-minute presigned S3 URL under `pending/`. The Work
 ## Verification
 
 ```sh
-npm ci
-node --test test/*.test.js
-WORKERS_CI=1 SITE_URL=https://vibehardware.dev npm run build
-npx wrangler deploy --dry-run
+bun install --frozen-lockfile
+bun test
+WORKERS_CI=1 SITE_URL=https://vibehardware.dev bun run build
+bunx wrangler deploy --dry-run
 ```
 
-Use `npx wrangler dev --local --local-protocol https` with a matching `SITE_URL` to run both the exported site and Worker. The standalone Next.js server serves the frontend only. To run the browser suite, start the regular production build with `npm run build && npm start` and run `npm test` from a second terminal. The browser tests simulate the waitlist API. A live smoke test still needs a registered RxLab client, private bucket, and Turso credentials.
+Use `bunx wrangler dev --local --local-protocol https` with a matching `SITE_URL` to run both the exported site and Worker. For frontend-only development, run `bun run dev`.
+
+To run the full suite, install Chromium once with `bun --bun playwright install --only-shell chromium`. Start the regular production build with `bun run build && bun run start`, then run `bun run test` from a second terminal. This runs the unit tests followed by Playwright. The browser tests simulate the waitlist API. A live smoke test still needs a registered RxLab client, private bucket, and Turso credentials.

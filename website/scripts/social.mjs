@@ -1,4 +1,4 @@
-// Run with `node scripts/social.mjs` on a machine with CJK fonts and
+// Run with `bun scripts/social.mjs` on a machine with CJK fonts and
 // Playwright Chromium. Set CHANNEL=chrome to use installed Google Chrome.
 import { mkdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
