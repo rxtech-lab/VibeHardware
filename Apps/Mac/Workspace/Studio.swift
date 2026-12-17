@@ -243,7 +243,7 @@ final class Studio: ObservableObject {
         cancelTestPress()
         simulator.advanceRevision()
         edit { $0.isDesigning = false }
-        chatVisible = false
+        chatVisible = live.isLocal
         publish()
         flash("Design accepted")
     }

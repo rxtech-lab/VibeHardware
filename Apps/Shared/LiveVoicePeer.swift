@@ -5,11 +5,10 @@ import Foundation
 @preconcurrency import WebRTC
 
 /// Runs on the device that owns the microphone. Only the Mac negotiates with
-/// Codex. Audio and optional rendered views share the resulting WebRTC session.
+/// Codex. Realtime v3 closes the call on conversation.item.create, so shared
+/// views go through the Mac's inspect_design tool, never this data channel.
 @MainActor
 final class LiveVoicePeer: NSObject {
-    // Leave room for the base64 envelope under the default 64 KiB SCTP limit.
-    static let maxImageBytes = 47_000
     private static let ssl: Void = { _ = RTCInitializeSSL() }()
 
     private let factory: RTCPeerConnectionFactory
@@ -18,7 +17,6 @@ final class LiveVoicePeer: NSObject {
     #endif
     private let onConnected: () -> Void
     private let onFailure: (String) -> Void
-    var onImageError: ((String) -> Void)?
 
     private var connection: RTCPeerConnection?
     private var microphone: RTCAudioTrack?
@@ -27,7 +25,6 @@ final class LiveVoicePeer: NSObject {
     private var accepted = false
     private var connected = false
     private var closed = false
-    private var imagesRejected = false
 
     init(onConnected: @escaping () -> Void, onFailure: @escaping (String) -> Void) {
         _ = Self.ssl
@@ -60,7 +57,6 @@ final class LiveVoicePeer: NSObject {
               let channel = peer.dataChannel(forLabel: "oai-events", configuration: RTCDataChannelConfiguration())
         else { throw CallError() }
         events = channel
-        channel.delegate = self
 
         let offer: RTCSessionDescription = try await withCheckedThrowingContinuation { continuation in
             peer.offer(for: constraints) { @Sendable description, error in
@@ -111,37 +107,18 @@ final class LiveVoicePeer: NSObject {
         microphone?.isEnabled = !muted
     }
 
-    /// Drop a frame rather than buffer stale views when the link is slow.
-    func sendImage(_ jpeg: Data) -> Bool {
-        guard connected, !closed, !imagesRejected, !jpeg.isEmpty, jpeg.count <= Self.maxImageBytes,
-              let events else { return false }
-        // The data channel can close while voice continues. Notify only on a
-        // sharing attempt, so a voice-only call never gets an image warning.
-        switch events.readyState {
-        case .closing, .closed:
-            disableImages("The Codex voice image channel closed.")
-            return false
-        case .open where events.bufferedAmount == 0: break
-        default: return false
-        }
-        let message: [String: Any] = [
-            "type": "conversation.item.create",
-            "event_id": "ar-" + UUID().uuidString,
-            "item": [
-                "type": "message", "role": "user",
-                "content": [["type": "input_image", "image_url": "data:image/jpeg;base64," + jpeg.base64EncodedString()]]
-            ]
-        ]
-        guard let data = try? JSONSerialization.data(withJSONObject: message, options: .withoutEscapingSlashes)
-        else { return false }
-        return events.sendData(RTCDataBuffer(data: data, isBinary: false))
+    #if os(macOS)
+    /// Read both sides of the existing call without starting another microphone capture.
+    func audioLevel() async -> Double {
+        guard connected, !closed, let connection else { return 0 }
+        let includeInput = microphone?.isEnabled == true
+        let report = await connection.statistics()
+        return report.statistics.values.compactMap { stat -> Double? in
+            guard stat.type == "inbound-rtp" || (includeInput && stat.type == "media-source") else { return nil }
+            return (stat.values["audioLevel"] as? NSNumber)?.doubleValue
+        }.max() ?? 0
     }
-
-    private func disableImages(_ message: String) {
-        guard !closed, !imagesRejected else { return }
-        imagesRejected = true
-        onImageError?(message)
-    }
+    #endif
 
     func close() {
         guard !closed else { return }
@@ -153,7 +130,6 @@ final class LiveVoicePeer: NSObject {
         audio.isAudioEnabled = false
         audio.remove(self)
         #endif
-        events?.delegate = nil
         events?.close()
         events = nil
         connection?.delegate = nil
@@ -193,23 +169,6 @@ extension LiveVoicePeer: RTCAudioSessionDelegate {
     }
 }
 #endif
-
-extension LiveVoicePeer: RTCDataChannelDelegate {
-    nonisolated func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {}
-
-    nonisolated func dataChannel(_ channel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
-        guard !buffer.isBinary, buffer.data.count < 65_536,
-              let event = try? JSONSerialization.jsonObject(with: buffer.data) as? [String: Any],
-              event["type"] as? String == "error", let error = event["error"] as? [String: Any] else { return }
-        let id = error["event_id"] as? String ?? ""
-        let detail = (error["message"] as? String ?? "").lowercased()
-        guard id.hasPrefix("ar-") || detail.contains("image") || detail.contains("conversation.item.create")
-        else { return }
-        Task { @MainActor [weak self] in
-            self?.disableImages("This Codex voice session declined image input.")
-        }
-    }
-}
 
 extension LiveVoicePeer: RTCPeerConnectionDelegate {
     nonisolated func peerConnection(_ peer: RTCPeerConnection, didChange state: RTCPeerConnectionState) {

@@ -1,6 +1,7 @@
 import ARKit
 import RealityKit
 import SwiftUI
+import VibeHardwareConnection
 import VibeHardwareCore
 import VibeHardwareRenderer
 
@@ -157,7 +158,7 @@ struct DeskView: UIViewRepresentable {
                   owner.tracking == .placed, case .normal = frame.camera.trackingState else { return }
             sampling = true
             nextSample = .now + .seconds(3)
-            let limit = LiveVoicePeer.maxImageBytes
+            let limit = LiveRequest.maxFrameBytes
             view.snapshot(saveToHDR: false) { [weak self] image in
                 Task { @MainActor in
                     guard let self else { return }
