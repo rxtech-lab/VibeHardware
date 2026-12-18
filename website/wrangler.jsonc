@@ -15,6 +15,25 @@
     "S3_REGION": "auto",
     "FLOWCY_URL": "https://flowcy.dev"
   },
+  // Non-production branch builds run `wrangler preview`. Previews serve the
+  // static site only: SITE_URL stays the production origin, so the Worker's
+  // origin check rejects every /api/* request on a preview hostname and sends
+  // sign-in to production. Previews never reach production storage or limits.
+  "previews": {
+    "vars": {
+      "SITE_URL": "https://vibehardware.dev",
+      "S3_BUCKET": "vibehardware-designs-preview",
+      "S3_REGION": "auto",
+      "FLOWCY_URL": "https://flowcy.dev"
+    },
+    "ratelimits": [
+      {
+        "name": "UPLOAD_LIMIT",
+        "namespace_id": "28124018",
+        "simple": { "limit": 10, "period": 60 }
+      }
+    ]
+  },
   "secrets": {
     "required": [
       "RXLAB_CLIENT_ID",
