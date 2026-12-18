@@ -3,7 +3,7 @@ import Foundation
 import Network
 import VibeHardwareCore
 
-/// Owns a single, revocable iPhone session. The host assigns device identity
+/// Owns a single, revocable device session. The host assigns device identity
 /// and accepts only controls present in its current design.
 @MainActor
 public final class HardwareHost: ObservableObject {
@@ -58,10 +58,16 @@ public final class HardwareHost: ObservableObject {
         sentRevision = snapshot.revision
     }
 
+    @Published public private(set) var vision = false
+
     public func start() {
+        start(Ticket(expires: Date().addingTimeInterval(120)), vision: false)
+    }
+
+    func start(_ invitation: Ticket, vision: Bool) {
         stop()
+        self.vision = vision
         status = "Preparing pairing code…"
-        let invitation = Ticket(expires: Date().addingTimeInterval(120))
         listen(using: invitation)
         timer = Task { [weak self] in
             try? await Task.sleep(for: .seconds(120))
@@ -85,6 +91,7 @@ public final class HardwareHost: ObservableObject {
         qrPayload = nil
         expiresAt = nil
         status = "Disconnected"
+        vision = false
     }
 
     private func listen(using ticket: Ticket) {
@@ -99,8 +106,8 @@ public final class HardwareHost: ObservableObject {
                     case .ready:
                         if let expiration = ticket.expires {
                             self.expiresAt = expiration
-                            self.qrPayload = ticket.payload
-                            self.status = "Scan with VibeHardware on iPhone"
+                            if !self.vision { self.qrPayload = ticket.payload }
+                            self.status = self.vision ? "Connecting to Vision Pro…" : "Scan with VibeHardware on iPhone"
                         }
                     case .failed:
                         self.stop()
@@ -156,7 +163,7 @@ public final class HardwareHost: ObservableObject {
             self.receivedLiveRequest = false
             self.sentRevision = nil
             self.isConnected = true
-            self.status = "iPhone connected"
+            self.status = self.vision ? "Vision Pro connected" : "iPhone connected"
             link.onLoss = { [weak self, weak link] in
                 guard let self, let link, self.peer === link else { return }
                 self.peer = nil
@@ -167,7 +174,7 @@ public final class HardwareHost: ObservableObject {
                 if self.session == credential { self.listen(using: credential) }
             }
             let supportsLive = self.onLive != nil
-            let supportsDesigns = self.onDesign != nil && self.snapshot?.design != nil
+            let supportsDesigns = !self.vision && self.onDesign != nil && self.snapshot?.design != nil
             link.onReceive = { [weak self, weak link] message in
                 guard let self, let link, self.peer === link else { return }
                 switch message {
@@ -188,7 +195,7 @@ public final class HardwareHost: ObservableObject {
                     }
                     handle(id, action)
                 case let .liveRequest(id, request):
-                    guard supportsLive, request.isValid else { return link.close() }
+                    guard supportsLive, request.isAllowed(vision: self.vision) else { return link.close() }
                     self.receivedLiveRequest = true
                     if case .frame = request { link.send(.frameReceived(id)) }
                     self.onLive?(id, request)

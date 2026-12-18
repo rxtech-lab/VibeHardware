@@ -6,7 +6,7 @@ let modules = [core, "VibeHardwareSimulator", "VibeHardwareRenderer", "VibeHardw
                "VibeHardwareAgent", "VibeHardwareExport"]
 let package = Package(
     name: "VibeHardwareKit",
-    platforms: [.macOS(.v15), .iOS(.v18)],
+    platforms: [.macOS(.v15), .iOS(.v18), .visionOS("26.0")],
     products: modules.map { .library(name: $0, targets: [$0]) },
     targets: modules.map { name in
         .target(name: name, dependencies: name == core ? [] : [.target(name: core)] +

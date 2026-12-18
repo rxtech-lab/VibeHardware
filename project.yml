@@ -3,11 +3,15 @@ options:
   deploymentTarget:
     macOS: "26.0"
     iOS: "18.0"
+    visionOS: "26.0"
   createIntermediateGroups: true
 packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.1
+  LiveKitWebRTC:
+    url: https://github.com/livekit/webrtc-xcframework.git
+    exactVersion: 150.7871.10
   WebRTC:
     url: https://github.com/stasel/WebRTC
     exactVersion: 156.0.0
@@ -63,8 +67,8 @@ targets:
         NSDocumentsFolderUsageDescription: Open and save your hardware designs.
         NSSpeechRecognitionUsageDescription: Transcribe your instruction on this Mac.
         LSApplicationCategoryType: public.app-category.developer-tools
-        NSBonjourServices: ["_vibehardware._tcp"]
-        NSLocalNetworkUsageDescription: Pair and synchronize this circuit with your nearby iPhone.
+        NSBonjourServices: ["_vibehardware._tcp", "_vhvision._tcp"]
+        NSLocalNetworkUsageDescription: Pair and synchronize this design with your iPhone or Apple Vision Pro.
         CFBundleDocumentTypes:
           - CFBundleTypeName: VibeHardware Project
             CFBundleTypeRole: Editor
@@ -114,6 +118,7 @@ targets:
       path: Apps/iPhone/Info.plist
       properties:
         CFBundleDisplayName: VibeHardware
+        ITSAppUsesNonExemptEncryption: false
         LSSupportsOpeningDocumentsInPlace: true
         CFBundleDocumentTypes:
           - CFBundleTypeName: VibeHardware Project
@@ -137,6 +142,55 @@ targets:
         product: MotionSwiftUI
       - package: VibeHardwareKit
         products: [VibeHardwareCore, VibeHardwareRenderer, VibeHardwareConnection, VibeHardwareSimulator]
+  VibeHardwareVision:
+    type: application
+    platform: visionOS
+    sources:
+      - Apps/Vision
+      - Apps/iPhone/DesignLibrary.swift
+      - Apps/iPhone/LiveCall.swift
+      - Apps/iPhone/LiveCallSheet.swift
+      - Apps/Shared/AudioTestSheet.swift
+      - Apps/Shared/LiveVoicePeer.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rxlab.VibeHardwareMobile
+        ARCHS: arm64
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: T7GYB573Y6
+        TARGETED_DEVICE_FAMILY: 7
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    info:
+      path: Apps/Vision/Info.plist
+      properties:
+        CFBundleDisplayName: VibeHardware
+        ITSAppUsesNonExemptEncryption: false
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: VibeHardware Project
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSTypeIsPackage: true
+            LSItemContentTypes: [com.rxlab.vibehardware.project]
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.rxlab.vibehardware.project
+            UTTypeDescription: VibeHardware Project
+            UTTypeConformsTo: [com.apple.package]
+            UTTypeTagSpecification:
+              public.filename-extension: [vibehardware]
+        NSBonjourServices: ["_vibehardware._tcp", "_vhvision._tcp"]
+        UIApplicationSceneManifest:
+          UIApplicationPreferredDefaultSceneSessionRole: UIWindowSceneSessionRoleVolumetricApplication
+          UIApplicationSupportsMultipleScenes: true
+        NSWorldSensingUsageDescription: Recognize the Vision Pro pairing marker on your Mac in real time.
+        NSHandsTrackingUsageDescription: Track your fingers to pick up hardware and press its buttons in your space.
+        NSMicrophoneUsageDescription: Talk to Codex about your paired Mac design or test the microphone in an audio design.
+        NSLocalNetworkUsageDescription: Discover your Mac and control the simulation on your local network.
+    dependencies:
+      - package: LiveKitWebRTC
+      - package: VibeHardwareKit
+        products: [VibeHardwareCore, VibeHardwareRenderer, VibeHardwareConnection, VibeHardwareSimulator]
 schemes:
   VibeHardware:
     build:
@@ -146,3 +200,7 @@ schemes:
     build:
       targets:
         VibeHardwareMobile: all
+  VibeHardwareVision:
+    build:
+      targets:
+        VibeHardwareVision: all

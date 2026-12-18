@@ -10,7 +10,7 @@ struct AudioTestSheet: View {
     @State private var monitoring = false
     @State private var level: Float = -60
     @State private var errorMessage: String?
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @State private var previousCategory: AVAudioSession.Category?
     #endif
 
@@ -87,7 +87,7 @@ struct AudioTestSheet: View {
             return
         }
         do {
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             let session = AVAudioSession.sharedInstance()
             if session.category != .playAndRecord {
                 previousCategory = session.category
@@ -120,7 +120,7 @@ struct AudioTestSheet: View {
         engine?.stop()
         engine = nil
         level = -60
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if let previousCategory {
             try? AVAudioSession.sharedInstance().setCategory(previousCategory)
             self.previousCategory = nil

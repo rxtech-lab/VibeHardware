@@ -23,6 +23,8 @@ final class LiveCall: ObservableObject {
     @Published private(set) var error: String?
     @Published private(set) var needsMicrophone = false
 
+    // Audio session configuration is shared across all windows on the device.
+    private static weak var owner: LiveCall?
     private weak var client: HardwareClient?
     private var id: UUID?
     private var peer: LiveVoicePeer?
@@ -33,6 +35,11 @@ final class LiveCall: ObservableObject {
 
     func start(on client: HardwareClient) {
         guard phase == .idle, client.connected, client.supportsLive else { return }
+        guard Self.owner == nil else {
+            error = "End the Codex call in your other window first."
+            return
+        }
+        Self.owner = self
         let call = UUID()
         id = call
         phase = .connecting
@@ -75,7 +82,7 @@ final class LiveCall: ObservableObject {
                 awaitingAnswer = true
                 client.sendLive(.start(offer: offer, revision: revision), id: call)
             } catch {
-                if id == call { end("Couldn’t start iPhone audio. Try calling again.") }
+                if id == call { end("Couldn’t start call audio. Try calling again.") }
             }
         }
     }
@@ -154,6 +161,7 @@ final class LiveCall: ObservableObject {
         awaitingAnswer = false
         peer?.close()
         peer = nil
+        if Self.owner === self { Self.owner = nil }
         if notify { client?.sendLive(.end, id: id) }
         client?.onLive = nil
         client = nil

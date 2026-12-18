@@ -42,11 +42,12 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_vibehardware._tcp</string>
+		<string>_vhvision._tcp</string>
 	</array>
 	<key>NSDocumentsFolderUsageDescription</key>
 	<string>Open and save your hardware designs.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Pair and synchronize this circuit with your nearby iPhone.</string>
+	<string>Pair and synchronize this design with your iPhone or Apple Vision Pro.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dictate design requests or talk to Codex during a live design call.</string>
 	<key>NSPrincipalClass</key>

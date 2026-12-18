@@ -1,18 +1,48 @@
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import AVFAudio
 #endif
 import Foundation
+#if os(visionOS)
+@preconcurrency import LiveKitWebRTC
+
+// LiveKit ships native visionOS slices and prefixes WebRTC symbols with LK.
+typealias RTCAudioSession = LKRTCAudioSession
+typealias RTCAudioSessionConfiguration = LKRTCAudioSessionConfiguration
+typealias RTCAudioSessionDelegate = LKRTCAudioSessionDelegate
+typealias RTCAudioTrack = LKRTCAudioTrack
+typealias RTCConfiguration = LKRTCConfiguration
+typealias RTCDataChannel = LKRTCDataChannel
+typealias RTCDataChannelConfiguration = LKRTCDataChannelConfiguration
+typealias RTCIceCandidate = LKRTCIceCandidate
+typealias RTCIceConnectionState = LKRTCIceConnectionState
+typealias RTCIceGatheringState = LKRTCIceGatheringState
+typealias RTCMediaConstraints = LKRTCMediaConstraints
+typealias RTCMediaStream = LKRTCMediaStream
+typealias RTCPeerConnection = LKRTCPeerConnection
+typealias RTCPeerConnectionDelegate = LKRTCPeerConnectionDelegate
+typealias RTCPeerConnectionFactory = LKRTCPeerConnectionFactory
+typealias RTCPeerConnectionState = LKRTCPeerConnectionState
+typealias RTCSessionDescription = LKRTCSessionDescription
+typealias RTCSignalingState = LKRTCSignalingState
+#else
 @preconcurrency import WebRTC
+#endif
 
 /// Runs on the device that owns the microphone. Only the Mac negotiates with
 /// Codex. Realtime v3 closes the call on conversation.item.create, so shared
 /// views go through the Mac's inspect_design tool, never this data channel.
 @MainActor
 final class LiveVoicePeer: NSObject {
-    private static let ssl: Void = { _ = RTCInitializeSSL() }()
+    private static let ssl: Void = {
+        #if os(visionOS)
+        _ = LKRTCInitializeSSL()
+        #else
+        _ = RTCInitializeSSL()
+        #endif
+    }()
 
     private let factory: RTCPeerConnectionFactory
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     private let audio = RTCAudioSession.sharedInstance()
     #endif
     private let onConnected: () -> Void
@@ -28,7 +58,7 @@ final class LiveVoicePeer: NSObject {
 
     init(onConnected: @escaping () -> Void, onFailure: @escaping (String) -> Void) {
         _ = Self.ssl
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         // Disabling the track alone sends silence but can still open the mic.
         audio.useManualAudio = true
         audio.isAudioEnabled = false
@@ -37,7 +67,7 @@ final class LiveVoicePeer: NSObject {
         self.onConnected = onConnected
         self.onFailure = onFailure
         super.init()
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         audio.add(self)
         #endif
     }
@@ -92,12 +122,16 @@ final class LiveVoicePeer: NSObject {
 
     func setMuted(_ muted: Bool) {
         guard connected, !closed else { return }
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         if !muted && !audio.isAudioEnabled {
             let config = RTCAudioSessionConfiguration.webRTC()
             config.category = AVAudioSession.Category.playAndRecord.rawValue
             config.mode = AVAudioSession.Mode.voiceChat.rawValue
+            #if os(visionOS)
+            config.categoryOptions = []
+            #else
             config.categoryOptions = [.allowBluetoothHFP, .defaultToSpeaker]
+            #endif
             RTCAudioSessionConfiguration.setWebRTC(config)
             // WebRTC owns balanced AVAudioSession activation and deactivation.
             audio.isAudioEnabled = true
@@ -126,7 +160,7 @@ final class LiveVoicePeer: NSObject {
         disconnectTimeout?.cancel()
         disconnectTimeout = nil
         microphone?.isEnabled = false
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         audio.isAudioEnabled = false
         audio.remove(self)
         #endif
@@ -149,7 +183,7 @@ final class LiveVoicePeer: NSObject {
     }
 }
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 extension LiveVoicePeer: RTCAudioSessionDelegate {
     nonisolated func audioSessionDidBeginInterruption(_ session: RTCAudioSession) {
         Task { @MainActor [weak self] in self?.fail("The audio session was interrupted. Start a new call to resume.") }
@@ -157,15 +191,15 @@ extension LiveVoicePeer: RTCAudioSessionDelegate {
 
     nonisolated func audioSession(_ session: RTCAudioSession, failedToSetActive active: Bool, error: Error) {
         guard active else { return }
-        Task { @MainActor [weak self] in self?.fail("Couldn’t activate iPhone call audio.") }
+        Task { @MainActor [weak self] in self?.fail("Couldn’t activate call audio.") }
     }
 
     nonisolated func audioSession(_ session: RTCAudioSession, audioUnitStartFailedWithError error: Error) {
-        Task { @MainActor [weak self] in self?.fail("Couldn’t start iPhone call audio.") }
+        Task { @MainActor [weak self] in self?.fail("Couldn’t start call audio.") }
     }
 
     nonisolated func audioSessionMediaServerTerminated(_ session: RTCAudioSession) {
-        Task { @MainActor [weak self] in self?.fail("iPhone audio became unavailable. Try calling again.") }
+        Task { @MainActor [weak self] in self?.fail("Call audio became unavailable. Try calling again.") }
     }
 }
 #endif

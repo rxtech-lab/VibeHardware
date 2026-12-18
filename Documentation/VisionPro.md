@@ -1,0 +1,26 @@
+# Vision Pro
+
+Run the VibeHardwareVision scheme on visionOS 26 or later. The volume supports moving, scaling and inspecting the assembly. Choose **Move → Hold** to bring the assembled hardware into reach at its designed size in mixed reality. Grant hand tracking, reach to an edge and close your fingers or pinch. Turn your wrist to rotate the hardware. Open your grip to leave it in place. Use your free index finger to press a switch. **Recenter** brings the hardware back into reach. **Done** returns to the volume.
+
+The bar above the model shows the design name and call controls. Use the lower bar to switch between **Move**, **Try It** and **Parts**. Choose **…** for **Actual Size**, **Reset View** or **How to Use**. In **Parts**, the list opens the part browser and the slider separates the layers.
+
+## Pair with Mac
+
+1. Connect both devices to the same network. On the Mac, choose **Connect Device → Vision Pro** and keep the marker visible.
+2. On Vision Pro, choose **Designs → Pair with Mac**. Allow local network access and world sensing. Move the mint frame over the marker. Keep the whole marker in view and avoid glare.
+3. Check that the same ten characters appear on both devices before choosing **Codes Match · Connect** on the Mac. If they differ, decline the request and scan a fresh marker.
+
+This works specifically with the Vision Pro marker. The iPhone QR contains a different payload. The headset builds ARKit reference images from ephemeral public keys advertised by nearby Macs. It uses real-time image tracking without access to camera frames. Each connection request uses a new CryptoKit HPKE exchange to derive separate listener, TLS and comparison values. Only Mac approval starts the authenticated design listener for that request. Create new designs on the Mac.
+
+## Call Codex
+
+1. Install and sign in to Codex in VibeHardware Settings on the Mac. Pair your headset with the Mac running a version that supports Vision Pro calls.
+2. Choose **Call Codex → Start Call** in the workspace or while holding the hardware. Allow microphone access on the headset.
+3. Ask about the current design or describe a change. Existing projects show a **Review Changes** sheet with **Apply** and **Decline**. Draft previews update live.
+4. Use the microphone button to mute or unmute. End the call on the headset or in **Manage Connection** on the Mac. Ending the call leaves the design paired. To disconnect, open the Mac menu beside the design name and choose **Disconnect from Mac**.
+
+The headset handles WebRTC audio. The Mac negotiates the session with Codex and supplies design state. The headset sends no camera or passthrough images. Audio testing is unavailable during a call. Backgrounding the app or losing the connection ends the call.
+
+## Headset checks
+
+Verify pairing with two nearby Macs, marker rotation and glare, timeout, denied access, mismatched codes and a live Mac preview. Verify both hands, grip rotation, loss of tracking during a press and app suspension. The simulator can run geometry and input tests without providing live tracking data.
