@@ -82,3 +82,27 @@
   box-shadow: 0 5px 16px #27110112;
 }
 .alert button { margin-left: auto; padding: 6px; }
+.secondary {
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 40px;
+  border: 1px solid #d6d6cf;
+  font-weight: 580;
+  font-size: 14px;
+}
+.secondary:hover { border-color: var(--ink); }
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 15px;
+  background: var(--paper);
+  text-align: left;
+  font-size: 13px;
+  color: #45463f;
+}
+.summary span { flex: 1; }
+.summary strong { font-weight: 620; color: var(--ink); }
+.summary:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.summary svg { flex: none; color: #c74815; }

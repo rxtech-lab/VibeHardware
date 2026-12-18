@@ -261,3 +261,4 @@
   .waitlist svg { display: none; }
   .waitlist { padding-inline: 10px; }
 }
+.dialog[data-panel="design"] { width: min(94vw, 1040px); }

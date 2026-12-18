@@ -78,12 +78,12 @@
 		39F62B40339539F522187946 /* VibeHardware.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VibeHardware.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3E2AF22957F7C208936CF4AA /* PairingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingSheet.swift; sourceTree = "<group>"; };
 		43A6BC7A52C12967AAC01936 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
-		49069D9796AAD72D462CD4BF /* VibeHardwareMobile.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VibeHardwareMobile.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		49069D9796AAD72D462CD4BF /* VibeHardwareMobile.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VibeHardwareMobile.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		57A678107F7300AA9340EC13 /* ProductViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductViewport.swift; sourceTree = "<group>"; };
 		596E42C917E5B36872D961A5 /* Blender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Blender.swift; sourceTree = "<group>"; };
 		69EB60FDFC218E4C2C7A631B /* DictationButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationButton.swift; sourceTree = "<group>"; };
 		701F0FDD99ED7C5D8AD5E879 /* HardwareChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareChat.swift; sourceTree = "<group>"; };
-		7113BFE4DC4D613C01C89580 /* Packages */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Packages; path = Packages; sourceTree = SOURCE_ROOT; };
+		7113BFE4DC4D613C01C89580 /* Packages */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Packages; sourceTree = SOURCE_ROOT; };
 		722F0741E4E1E87A69AC9030 /* PartInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartInspector.swift; sourceTree = "<group>"; };
 		753ED910818443471CD42D4F /* Workspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspace.swift; sourceTree = "<group>"; };
 		78141A183F870C25262BBBF4 /* ProposalSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProposalSheet.swift; sourceTree = "<group>"; };
@@ -97,7 +97,7 @@
 		AE58AA6A24D490C9379A6ABF /* WiringSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiringSheet.swift; sourceTree = "<group>"; };
 		B08408BB60E3EB61A4F376B5 /* ChatModelControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModelControls.swift; sourceTree = "<group>"; };
 		BB8EFE874BAF3FDE98AB7847 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		BD974A55F2AC6E8AF9EE9273 /* Welcome.tsx */ = {isa = PBXFileReference; path = Welcome.tsx; sourceTree = "<group>"; };
+		BD974A55F2AC6E8AF9EE9273 /* Welcome.tsx */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.typescript; path = Welcome.tsx; sourceTree = "<group>"; };
 		C163682CA7E7DF3E37AC2811 /* DesignLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignLibrary.swift; sourceTree = "<group>"; };
 		C4DACB565E737798BC1946E6 /* VibeHardware.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VibeHardware.entitlements; sourceTree = "<group>"; };
 		CD287C2A42146962061E6EBB /* ARControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARControls.swift; sourceTree = "<group>"; };
@@ -557,6 +557,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.rxlab.VibeHardwareMobile;
+				PRODUCT_NAME = VibeHardwareMobile;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -579,6 +580,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.rxlab.VibeHardwareMobile;
+				PRODUCT_NAME = VibeHardwareMobile;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				TARGETED_DEVICE_FAMILY = 1;

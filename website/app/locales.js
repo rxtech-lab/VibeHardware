@@ -6,6 +6,12 @@ export const languages = {
 };
 
 export const route = (locale) => locale === "en" ? "/" : "/" + locale;
+export const dashboardRoute = (locale) => (locale === "en" ? "" : "/" + locale) + "/dashboard";
+/** `[]`, `["ja"]`, `["dashboard"]` or `["ja", "dashboard"]` → locale and page. */
+export function parsePath(path = []) {
+  const dashboard = path.at(-1) === "dashboard";
+  return { locale: (dashboard ? path.slice(0, -1) : path)[0] ?? "en", dashboard };
+}
 export const repositoryUrl = "https://github.com/rxtech-lab/VibeHardware";
 
 export const translations = {

@@ -1,3 +1,5 @@
+import { dashboardRoute } from "../app/locales.js";
+
 const provider = "https://auth.rxlab.app/api/oauth";
 const flowCookie = "__Host-vh-flow";
 const sessionCookie = "__Host-vh-session";
@@ -68,8 +70,10 @@ export async function authRoute(request, env) {
   if (!env.RXLAB_CLIENT_ID || !env.RXLAB_CLIENT_SECRET) return new Response(null, { status: 503 });
   const client = { client_id: env.RXLAB_CLIENT_ID, redirect_uri: new URL("/api/auth/callback", env.SITE_URL).href };
   if (pathname === "/api/auth/login") {
-    const locale = searchParams.get("locale");
-    const path = ["zh-CN", "zh-TW", "ja"].includes(locale) ? "/" + locale : "/";
+    const known = ["en", "zh-CN", "zh-TW", "ja"].includes(searchParams.get("locale"));
+    const locale = known ? searchParams.get("locale") : "en";
+    // Always return to the fixed, localized dashboard, so the path can never leave the site.
+    const path = dashboardRoute(locale);
     const verifier = encode(random(32));
     const state = encode(random(32));
     const params = new URLSearchParams({
@@ -80,7 +84,7 @@ export async function authRoute(request, env) {
   }
   if (pathname !== "/api/auth/callback") return new Response(null, { status: 404 });
   const flow = await read(request, env, flowCookie);
-  const back = status => redirect(`${flow?.path || "/"}?waitlist=${status}`);
+  const back = status => redirect(`${flow?.path || "/dashboard"}?waitlist=${status}`);
   const code = searchParams.get("code");
   if (!flow || searchParams.get("state") !== flow.state || searchParams.has("error") || !code) {
     return back("auth-error");

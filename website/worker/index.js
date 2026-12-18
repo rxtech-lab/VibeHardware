@@ -1,7 +1,7 @@
 import { authRoute, session } from "./auth.js";
-import { waitlist } from "./waitlist.js";
+import { designPath, waitlist } from "./waitlist.js";
 
-async function api(request, env) {
+async function api(request, env, ctx) {
   const url = new URL(request.url);
   if (url.origin !== env.SITE_URL) {
     if (request.method === "GET" && url.pathname === "/api/waitlist") {
@@ -22,17 +22,19 @@ async function api(request, env) {
     }
   }
   if (url.pathname.startsWith("/api/auth/")) return authRoute(request, env);
-  if (!["/api/waitlist", "/api/waitlist/upload"].includes(url.pathname)) return new Response(null, { status: 404 });
+  if (!["/api/waitlist", "/api/waitlist/upload"].includes(url.pathname) && !designPath.test(url.pathname)) {
+    return new Response(null, { status: 404 });
+  }
   const user = await session(request, env);
   if (!user) return Response.json({ error: "sign-in" }, { status: 401 });
-  return waitlist(request, env, user);
+  return waitlist(request, env, user, ctx);
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (!new URL(request.url).pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     try {
-      const response = await api(request, env);
+      const response = await api(request, env, ctx);
       if (!response.headers.has("Location")) response.headers.set("Cache-Control", "no-store");
       return response;
     } catch {

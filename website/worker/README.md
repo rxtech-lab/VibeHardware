@@ -1,8 +1,26 @@
 # Assembly and delivery waitlist
 
-The website is a Next.js static export. The Cloudflare Worker handles `/api/*` on the same origin. A direct link to `/?waitlist=open` opens the dialog. The same query works on `/zh-CN`, `/zh-TW`, and `/ja`.
+The website is a Next.js static export. The Cloudflare Worker handles `/api/*` on the same origin. The header’s “Assembly & delivery” link opens the dashboard. Older `/?waitlist=…` links redirect there.
 
-The Worker accepts one submission per verified RxLab account. Turso stores the account ID, contact email, filename, private object key, byte count, and UTC signup time. The browser prepares a ZIP of the project manifest, circuit, assembly instructions, firmware and referenced USDZ models. It omits `design.json`, including the chat transcript and draft. The maximum upload is 40 MiB. There is no checkout, shipment, automatic email, or address collection.
+Each verified RxLab account can share up to 20 designs. Turso stores one row per design: its upload ID, account ID, contact email, filename, private object key, byte count, review status, an optional note for the owner, and UTC submission and update times. The browser prepares a ZIP of the project manifest, circuit, assembly instructions, firmware and referenced USDZ models. It omits `design.json`, including the chat transcript and draft. The maximum upload is 40 MiB. After a design is saved, the Worker emails one confirmation in the visitor's language through Flowcy's admin email API (`POST /api/v1/admin/emails`), with a link to the dashboard. The idempotency key `vibehardware-design:<design ID>` stops duplicates, and a failed email never fails the submission. There is no checkout, shipment, or address collection.
+
+## Dashboard
+
+`/dashboard` (and `/zh-CN/dashboard`, `/zh-TW/dashboard`, `/ja/dashboard`) lists the signed-in account's designs, newest first, with their status. Opening a design downloads it from the Worker and shows its status timeline, a 3D assembly preview with an exploded view, the assembly steps and the firmware, all in the page. Visitors sign in and share designs from the dashboard. Sign-in (`/api/auth/login?locale=<locale>`) always returns to the localized dashboard.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/waitlist` | `{ email, limit, designs: [{ id, name, status, note, size, createdAt, updatedAt }] }` |
+| `POST /api/waitlist/upload` `{ size }` | Five-minute presigned PUT URL and upload ID. `409 full` at the limit. |
+| `POST /api/waitlist` `{ id, locale }` | Validates and saves the upload. Returns the list and the saved `design`. Retries return the same design. |
+| `GET /api/waitlist/<id>` | Streams the owner's stored ZIP. Other accounts get `404`. |
+
+Status values are `received`, `reviewing`, `accepted`, `building`, `shipped` and `declined`. Staff update a design in Turso:
+
+```sql
+UPDATE designs SET status = 'accepted', status_note = 'Ready for the first batch.',
+  updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = '<design ID>';
+```
 
 ## Environment
 
@@ -13,23 +31,25 @@ Run commands from `website/` using the Bun version pinned in `package.json`. Kee
 | `SITE_URL` | Canonical origin, with no trailing slash |
 | `RXLAB_CLIENT_ID`, `RXLAB_CLIENT_SECRET` | Confidential RxLab OAuth client with `openid read:profile read:email` |
 | `SESSION_SECRET` | Random secret of at least 32 bytes. Rotating it invalidates active sessions. |
-| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | libSQL database URL and a token with read and insert access to `waitlist` |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | libSQL database URL and a token with read and insert access to `designs` |
 | `S3_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com`, without a bucket name or trailing slash |
 | `S3_REGION`, `S3_BUCKET` | `auto` and the private bucket name |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | R2 Object Read & Write credentials scoped to this bucket |
+| `FLOWCY_URL` | Flowcy origin, `https://flowcy.dev` in `wrangler.jsonc` |
+| `FLOWCY_EMAIL_TOKEN` | Flowcy access token with only the admin `email:write:all` scope. Create it in Flowcy settings as an admin. Without it, the Worker skips the email. |
 
 Register the exact callback `https://vibehardware.dev/api/auth/callback`. For development, use a separate registration with a callback matching the local HTTPS origin. The sign-in flow uses PKCE and an encrypted ten-minute state cookie. Sessions last 24 hours. The Worker discards the RxLab access token after reading the profile.
 
 ## Storage
 
-Apply `worker/schema.sql` to the waitlist database before starting the Worker. Use a private R2 bucket with public access disabled. For a new production bucket, apply the browser upload policy and expire temporary uploads after one day.
+Apply `worker/schema.sql` to the waitlist database before starting the Worker. A database created before the dashboard has a `waitlist` table with one design per account. Apply `worker/schema.sql`, then `worker/migrations/0001-designs.sql`, to copy those rows into `designs`. The migration can be run more than once. Use a private R2 bucket with public access disabled. For a new production bucket, apply the browser upload policy and expire temporary uploads after one day.
 
 ```sh
 bunx wrangler r2 bucket cors set vibehardware-designs --file worker/cors.json
 bunx wrangler r2 bucket lifecycle add vibehardware-designs ExpirePending pending/ --expire-days 1
 ```
 
-The browser uploads to a five-minute presigned S3 URL under `pending/`. The Worker validates the stored archive, copies the checked version to `designs/`, then inserts the signup. Use the row's `object_key` to retrieve the ZIP privately. If a database outage interrupts the final insert, check for an unreferenced copy before any manual cleanup. Treat submitted firmware and model files as untrusted.
+The browser uploads to a five-minute presigned S3 URL under `pending/`. The Worker validates the stored archive, copies the checked version to `designs/`, then inserts the design. Use the row's `object_key` to retrieve the ZIP privately. Owners download their own designs through the Worker, so the bucket's CORS policy still only needs `PUT`. If a database outage interrupts the final insert, check for an unreferenced copy before any manual cleanup. Treat submitted firmware and model files as untrusted.
 
 ## Verification
 
@@ -39,6 +59,8 @@ bun test
 WORKERS_CI=1 SITE_URL=https://vibehardware.dev bun run build
 bunx wrangler deploy --dry-run
 ```
+
+`bun run dev` serves `/api/*` too. `app/api/[...path]/route.dev.js` runs the Worker code with settings from `.dev.vars`, using the dev server's origin as `SITE_URL`. Until every required setting is filled in, the dashboard lists the missing ones. Register `http://localhost:3000/api/auth/callback` with a development RxLab client, and use development Turso and R2 credentials. The route only exists in `next dev`; builds ignore the `.dev.js` extension.
 
 Use `bunx wrangler dev --local --local-protocol https` with a matching `SITE_URL` to run both the exported site and Worker. For frontend-only development, run `bun run dev`.
 

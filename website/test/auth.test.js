@@ -42,7 +42,7 @@ test("RxLab authorization uses S256 and stores only an expiring account session"
 
   const result = await authRoute(request(callback, flow), env);
   assert.equal(result.status, 303);
-  assert.equal(result.headers.get("location"), "/ja?waitlist=open");
+  assert.equal(result.headers.get("location"), "/ja/dashboard?waitlist=open");
   assert.equal(mock.mock.callCount(), 2);
   const [[tokenURL, exchange], [userURL, info]] = mock.mock.calls.map(call => call.arguments);
   assert.equal(tokenURL, provider + "/token");
@@ -81,13 +81,13 @@ test("wrong, missing, denied or expired OAuth state cannot start a token exchang
     request(callback + "&error=access_denied", flow), request(callback.replace("code=abc", "code="), flow),
   ]) {
     const result = await authRoute(req, env);
-    assert.equal(result.headers.get("location"), "/?waitlist=auth-error");
+    assert.equal(result.headers.get("location"), "/dashboard?waitlist=auth-error");
     assert.doesNotMatch(result.headers.get("set-cookie"), /vh-session/);
   }
   const later = Date.now() + 600001;
   t.mock.method(Date, "now", () => later);
   const expired = await authRoute(request(callback, flow), env);
-  assert.equal(expired.headers.get("location"), "/?waitlist=auth-error");
+  assert.equal(expired.headers.get("location"), "/dashboard?waitlist=auth-error");
   assert.equal(mock.mock.callCount(), 0);
 });
 
@@ -107,7 +107,7 @@ test("provider errors and absent or unverified contact details do not create a s
     });
     const { flow, callback } = await login("zh-CN");
     const result = await authRoute(request(callback, flow), env);
-    assert.equal(result.headers.get("location"), "/zh-CN?waitlist=" + reason);
+    assert.equal(result.headers.get("location"), "/zh-CN/dashboard?waitlist=" + reason);
     assert.doesNotMatch(result.headers.get("set-cookie"), /vh-session/);
   }
 });
@@ -119,4 +119,22 @@ test("logout requires POST and clears both cookies", async () => {
   const cookies = result.headers.getSetCookie();
   assert.deepEqual(cookies.map(cookieValue).sort(), ["__Host-vh-flow=", "__Host-vh-session="]);
   for (const cookie of cookies) assert.match(cookie, /Max-Age=0;/);
+});
+
+test("sign-in always returns to the fixed, localized dashboard", async t => {
+  t.mock.method(globalThis, "fetch", async url => Response.json(
+    url === provider + "/token" ? { access_token: "token-for-test" } : profile,
+  ));
+  for (const [query, location] of [
+    ["locale=ja&next=dashboard", "/ja/dashboard?waitlist=open"],
+    ["next=dashboard", "/dashboard?waitlist=open"],
+    ["locale=en&next=dashboard", "/dashboard?waitlist=open"],
+    ["locale=zh-TW&next=%2F%2Funtrusted.test", "/zh-TW/dashboard?waitlist=open"],
+    ["locale=..%2Fx&next=dashboard", "/dashboard?waitlist=open"],
+  ]) {
+    const start = await authRoute(request("login?" + query), env);
+    const state = new URL(start.headers.get("location")).searchParams.get("state");
+    const result = await authRoute(request("callback?code=abc&state=" + state, cookieValue(start.headers.get("set-cookie"))), env);
+    assert.equal(result.headers.get("location"), location, query);
+  }
 });

@@ -224,6 +224,20 @@ private struct Conversation: View {
     @State private var atBottom = true
     @State private var scrollToBottom = false
     @State private var positioned = false
+    @State private var turnStart: Date?
+
+    /// True until the reply has visible text, thinking or a tool call.
+    private func awaitingOutput(_ messages: [AgentMessage]) -> Bool {
+        guard let last = messages.last else { return true }
+        guard last.role == .assistant else { return last.role == .user }
+        return !last.blocks.contains { block in
+            switch block {
+            case .text(_, let text), .thinking(_, let text):
+                !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            case .toolCall: true
+            }
+        }
+    }
 
     private struct ScrollTarget: Equatable {
         let message: UUID?
@@ -240,13 +254,29 @@ private struct Conversation: View {
             bottomInset: bottomInset, isAtBottom: $atBottom
         ) { _ in
             if let agent = chat.agent {
-                AgentStreamingIndicator(isStreaming: busy, usage: agent.thread.usage)
+                HStack(spacing: 8) {
+                    AgentStreamingIndicator(isStreaming: busy, usage: agent.thread.usage).fixedSize()
+                    // Codex models hide their reasoning text, so a long turn would otherwise
+                    // show only dots. Show how long the agent has been thinking.
+                    if busy, let turnStart, awaitingOutput(messages) {
+                        TimelineView(.periodic(from: turnStart, by: 1)) { context in
+                            let elapsed = Duration.seconds(max(0, context.date.timeIntervalSince(turnStart)))
+                            Text("Thinking · \(elapsed.formatted(.time(pattern: .minuteSecond)))")
+                        }
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(AgentTheme.standard.secondaryText)
+                        .transition(.opacity)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .animation(.default, value: busy && awaitingOutput(messages))
             }
         } rowContent: { item in
             AgentMessageRow(item: item)
         }
         .frame(maxHeight: .infinity)
         .padding(.top, 52)
+        .onChange(of: busy, initial: true) { _, busy in turnStart = busy ? .now : nil }
         .task(id: ScrollTarget(message: messages.last?.id, bottomInset: bottomInset)) {
             guard !positioned || atBottom || messages.last?.role == .user else { return }
             // The native table needs its measured rows and composer inset before it can scroll.
