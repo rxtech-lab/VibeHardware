@@ -80,6 +80,18 @@
 .actions button { padding: 0 clamp(14px, 4.5cqw, 26px); min-height: 50px; white-space: nowrap; font-size: 15px; }
 .actions button:first-child { color: white; background: var(--ink); border-color: var(--ink); }
 .actions button:first-child:hover { background: #383934; }
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 580;
+}
+.download svg { color: var(--accent); }
+.download small { color: #595b55; font: 500 12px var(--mono); }
+.download:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .device, .preview { position: relative; isolation: isolate; }
 .device { width: min(105%, 88svh); justify-self: center; }
 .device::before, .preview::before {
@@ -205,6 +217,7 @@
   .story p { max-width: 36ch; margin: 1em auto 1.25em; font-size: 15px; line-height: 1.48; }
   .actions { justify-content: center; }
   .actions button { font-size: 13px; min-height: 44px; }
+  .download { margin-top: 3px; font-size: 13px; }
   .platforms { display: none; }
   .device { width: min(109%, 48svh); }
   .device::before { inset: 0; }
@@ -214,11 +227,15 @@
   .footer span { width: 100%; }
 }
 
-@media (max-width: 680px) and (max-height: 720px) {
+@media (max-width: 680px) and (max-height: 800px) {
+  .hero { grid-template-rows: auto 1fr; }
+  .device { width: min(100%, clamp(32svh, 80svh - 260px, 48svh)); }
+}
+
+@media (max-width: 680px) and (max-height: 740px) {
   .stage { padding-block: 8px; }
   .hero { padding-block: 6px; }
   .story p { margin-block: .65em; font-size: 14px; }
-  .device { width: min(100%, 43svh); }
 }
 
 @media (max-width: 720px) {

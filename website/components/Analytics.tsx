@@ -11,8 +11,8 @@ declare global {
 }
 
 type LinkParams = {
-  destination: "dashboard" | "github" | "login";
-  placement: "header" | "showcase" | "delivery" | "footer" | "dashboard";
+  destination: "dashboard" | "github" | "login" | "mac_download";
+  placement: "header" | "hero" | "showcase" | "delivery" | "footer" | "dashboard";
 };
 
 type AnalyticsEvent =

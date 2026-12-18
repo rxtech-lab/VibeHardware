@@ -20,6 +20,7 @@ export const repositoryUrl = "https://github.com/rxtech-lab/VibeHardware";
 
 export const translations = {
   en: {
+    download: "Download for macOS",
     language: "Language", upload: "Import USDZ", edit: "Customize", film: "Watch demo",
     demoTitle: "Building a focus timer", close: "Close", top: "Back to top",
     scroll: "Scroll to explore", layers: "Hardware layers", choose: "Select a part to customize",
@@ -44,6 +45,7 @@ export const translations = {
     ],
   },
   "zh-CN": {
+    download: "下载 macOS 版",
     language: "语言", upload: "导入 USDZ", edit: "自定义", film: "观看演示",
     demoTitle: "制作专注计时器", close: "关闭", top: "返回顶部",
     scroll: "滚动探索", layers: "硬件分层", choose: "选择要自定义的部件",
@@ -68,6 +70,7 @@ export const translations = {
     ],
   },
   "zh-TW": {
+    download: "下載 macOS 版",
     language: "語言", upload: "匯入 USDZ", edit: "自訂", film: "觀看示範",
     demoTitle: "製作專注計時器", close: "關閉", top: "回到頂端",
     scroll: "捲動探索", layers: "硬體分層", choose: "選取要自訂的零件",
@@ -92,6 +95,7 @@ export const translations = {
     ],
   },
   ja: {
+    download: "macOS 版をダウンロード",
     language: "言語", upload: "USDZ を読み込む", edit: "カスタマイズ", film: "デモを見る",
     demoTitle: "集中タイマーを作る", close: "閉じる", top: "先頭に戻る",
     scroll: "スクロールして分解", layers: "ハードウェアの構成", choose: "編集するパーツを選択",

@@ -10,6 +10,7 @@ import { parts } from "./parts";
 import { trackEvent, TrackedLink } from "./Analytics";
 import Film from "./Film";
 import Inspector from "./Inspector";
+import MacDownload from "./MacDownload";
 import VoicePad from "./VoicePad";
 import { waitlistCopy } from "./waitlistCopy";
 import styles from "./Workbench.module.css";
@@ -137,6 +138,7 @@ export default function Workbench({ locale, copy, children }: { locale: Locale; 
                     <Play size={16} fill="currentColor" /> {copy.film}
                   </button>
                 </div>
+                <MacDownload label={copy.download} />
               </div>
               <div className={styles.device} title={copy.choose}>
                 <VoicePad {...pad} step={step} scrollDriven onSelect={customize} active={!panel} />
