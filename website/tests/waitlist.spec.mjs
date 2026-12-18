@@ -30,7 +30,7 @@ test("the dashboard explains how to configure the local API", async ({ page }) =
     status: 503, json: { error: "unconfigured", missing: ["RXLAB_CLIENT_ID", "SESSION_SECRET"] },
   }));
   await page.goto("/dashboard");
-  await expect(page.getByText("Add RXLAB_CLIENT_ID, SESSION_SECRET to website/.dev.vars")).toBeVisible();
+  await expect(page.getByText("Add RXLAB_CLIENT_ID, SESSION_SECRET to website/.env")).toBeVisible();
 });
 
 test("a failed ZIP upload can be retried, an invalid file never uploads", async ({ page }) => {

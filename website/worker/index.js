@@ -37,7 +37,8 @@ export default {
       const response = await api(request, env, ctx);
       if (!response.headers.has("Location")) response.headers.set("Cache-Control", "no-store");
       return response;
-    } catch {
+    } catch (failure) {
+      console.error("API request failed:", request.method, new URL(request.url).pathname, failure?.message);
       return Response.json({ error: "unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
     }
   },

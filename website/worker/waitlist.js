@@ -103,7 +103,10 @@ export async function waitlist(request, env, user, ctx) {
   const path = await uploadPath(user, id);
   const s3 = new AwsClient(credentials(env));
   const object = await s3.fetch(bucket + "pending/" + path, { redirect: "manual", signal: AbortSignal.timeout(25000) });
-  if (!object.ok) return error(object.status === 404 ? 422 : 503, "upload");
+  if (!object.ok) {
+    if (object.status !== 404) console.error("Reading pending upload failed:", object.status);
+    return error(object.status === 404 ? 422 : 503, "upload");
+  }
   const size = Number(object.headers.get("content-length"));
   const etag = object.headers.get("etag");
   if (!etag || !Number.isSafeInteger(size) || size < 1 || size > MAX_BYTES) return error(422, "invalid");
@@ -122,7 +125,11 @@ export async function waitlist(request, env, user, ctx) {
     method: "PUT", redirect: "manual", signal: AbortSignal.timeout(15000),
     headers: { "x-amz-copy-source": "/" + env.S3_BUCKET + "/pending/" + path, "x-amz-copy-source-if-match": etag },
   });
-  if (!copy.ok || !(await copy.text()).includes("<CopyObjectResult")) return error(503, "upload");
+  const copied = copy.ok && (await copy.text()).includes("<CopyObjectResult");
+  if (!copied) {
+    console.error("Copying upload to designs/ failed:", copy.status);
+    return error(503, "upload");
+  }
   // The count check and insert run as one statement, so parallel tabs can't exceed the limit.
   const [row] = await query(env, `INSERT INTO designs (id, rxlab_id, email, design_name, object_key, size_bytes)
     SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM designs WHERE rxlab_id = ?) < ?
