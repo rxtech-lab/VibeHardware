@@ -40,8 +40,6 @@ final class LiveCall: ObservableObject {
             return
         }
         Self.owner = self
-        let call = UUID()
-        id = call
         phase = .connecting
         needsMicrophone = false
         error = nil
@@ -51,6 +49,12 @@ final class LiveCall: ObservableObject {
             guard let self, self.id == incoming else { return }
             self.receive(response, call: incoming)
         }
+        beginAttempt(on: client, retrying: false)
+    }
+
+    private func beginAttempt(on client: HardwareClient, retrying: Bool) {
+        let call = UUID()
+        id = call
         negotiation = Task { [weak self] in
             let granted = await AVAudioApplication.requestRecordPermission()
             guard let self, id == call, !Task.isCancelled else { return }
@@ -73,6 +77,24 @@ final class LiveCall: ObservableObject {
             } onFailure: { [weak self] message in
                 if self?.id == call { self?.end(message) }
             }
+            #if os(visionOS)
+            peer.onInitialTransportFailure = { [weak self] in
+                guard let self, id == call, phase == .connecting else { return }
+                guard client.connected, client.supportsLive else { return end("Your Mac disconnected.") }
+                guard !retrying else {
+                    return end("Vision Pro couldn’t reach Codex for audio. Check the headset’s internet connection and try again.")
+                }
+                // Retire the old ID before sending the new offer. Late answers
+                // and end messages must never affect the replacement call.
+                id = nil
+                timeout?.cancel()
+                negotiation?.cancel()
+                awaitingAnswer = false
+                self.peer = nil
+                client.sendLive(.end, id: call)
+                beginAttempt(on: client, retrying: true)
+            }
+            #endif
             self.peer = peer
             do {
                 let offer = try await peer.makeOffer()

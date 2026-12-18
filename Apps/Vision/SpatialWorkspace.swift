@@ -26,6 +26,7 @@ struct SpatialWorkspace: View {
     @StateObject private var call = LiveCall()
     @State private var showingHelp = false
     @State private var showingCall = false
+    @State private var startAfterDismissal = false
     @StateObject private var client = HardwareClient()
     @State private var library = DesignLibrary()
     @State private var legacyID = UUID()
@@ -45,7 +46,6 @@ struct SpatialWorkspace: View {
     @State private var message: String?
     @State private var held: String?
     @State private var sequence: UInt64 = 0
-    @GestureState private var pressing = false
 
     private var project: HardwareProject { client.snapshot?.project ?? local.project }
     private var state: HardwareState { client.snapshot?.state ?? simulator.state }
@@ -60,13 +60,19 @@ struct SpatialWorkspace: View {
         browsing || testingAudio || showingHelp || selected != nil || showingCall || call.review != nil
     }
 
+    private var canPlay: Bool {
+        mode == .operate && !hideControls && !transitioning && !opening && !connecting &&
+            state.isRunning && client.snapshot?.hasPreview != false
+    }
+
     var body: some View {
         spatialContent
             .ornament(visibility: hideControls || scanning ? .hidden : .visible,
                       attachmentAnchor: .scene(.top)) { header }
             .ornament(visibility: hideControls ? .hidden : .visible,
                       attachmentAnchor: .scene(.bottom)) {
-                if scanning || holding || inRoom { spaceControls }
+                if inRoom { roomControls }
+                else if scanning || holding { spaceControls }
                 else { controls }
             }
             // Keep feedback on the toolbar's plane so depth changes can't move it over the buttons.
@@ -83,18 +89,18 @@ struct SpatialWorkspace: View {
                 }
             }
             .modifier(LiveCallFeedback(call: call))
-            .sheet(isPresented: $showingCall) {
+            .sheet(isPresented: $showingCall, onDismiss: startCallIfRequested) {
                 SpatialCallSheet(project: project.displayName, designing: client.snapshot?.isDesigning == true) {
+                    startAfterDismissal = true
                     showingCall = false
-                    call.start(on: client)
                 }
             }
             .sheet(isPresented: $showingHelp) {
                 NavigationStack {
                     List {
                         Label("Pinch to move the model. Use both hands to resize it.", systemImage: "move.3d")
-                        Label("Choose Room to drag the model beyond the window. Release to leave it in place.", systemImage: "cube")
-                        Label("In Try It, pinch and hold a button to press it.", systemImage: "hand.tap")
+                        Label("Choose Room to place the model outside the window.", systemImage: "cube")
+                        Label("In the window or Room, choose Try It and pinch a button. Release to let go.", systemImage: "hand.tap")
                         Label("In Parts, open Layer Controls to separate layers. Select a part to inspect it.", systemImage: "square.3.layers.3d")
                         Label("Choose Hold to pick up the hardware at actual size.", systemImage: "hand.raised")
                     }
@@ -148,6 +154,7 @@ struct SpatialWorkspace: View {
             .onChange(of: client.connected) { _, connected in
                 if !connected {
                     release()
+                    startAfterDismissal = false
                     showingCall = false
                     call.end("Your Mac disconnected.")
                 }
@@ -161,11 +168,12 @@ struct SpatialWorkspace: View {
                 if new == .operate { lid = false; separation = 0 }
             }
             .onChange(of: phase) { _, phase in
-                if phase != .active { release() }
+                if phase != .active { startAfterDismissal = false; release() }
                 if phase == .background { showingCall = false; call.end(); client.suspend() }
                 if phase == .active { client.resume() }
             }
             .onDisappear {
+                startAfterDismissal = false
                 call.end()
                 release()
                 if holding || scanning || inRoom { Task { await exitSpace() } }
@@ -198,6 +206,16 @@ struct SpatialWorkspace: View {
                 if let id { press(id) }
             }
             .onChange(of: holding) { _, active in if !active { release() } }
+            .onChange(of: inRoom) { _, active in if !active { release() } }
+            .onChange(of: canPlay && inRoom) { _, enabled in
+                guard inRoom else { return }
+                room.playEnabled = enabled
+                if !enabled { release() }
+            }
+            .onReceive(room.input) { id in
+                guard inRoom, id == nil || canPlay else { return }
+                handlePress(id)
+            }
             .onChange(of: state) { _, newState in
                 if holding { hands.model.render(project: project, state: newState) }
             }
@@ -238,12 +256,8 @@ struct SpatialWorkspace: View {
                 .gesture(SpatialTapGesture().targetedToAnyEntity().onEnded { hit in
                     selected = hit.entity.name
                 }, isEnabled: mode == .inspect)
-                .gesture(DragGesture(minimumDistance: 0).targetedToAnyEntity()
-                    .updating($pressing) { _, active, _ in active = true }
-                    .onChanged { value in press(value.entity.name) }
-                    .onEnded { _ in release() }, isEnabled: mode == .operate)
+                .modifier(HardwarePressGesture(enabled: canPlay && !inRoom, send: handlePress))
             }
-            .onChange(of: pressing) { _, active in if !active { release() } }
         }
     }
 
@@ -272,21 +286,6 @@ struct SpatialWorkspace: View {
                 } else {
                     Label("Move the frame over the marker on your Mac.", systemImage: "viewfinder")
                 }
-            } else if inRoom {
-                Text("Pinch and drag anywhere. Release to place.")
-                    .frame(maxWidth: 320)
-                Button("Actual Size", systemImage: "ruler") {
-                    assembly.root.scale = .init(repeating: 1)
-                }
-                .labelStyle(.iconOnly)
-                .help("Show at actual size")
-                Button("Recenter") {
-                    guard let window = assembly.windowRoot.transformMatrix(relativeTo: .immersiveSpace) else {
-                        message = "Couldn’t locate the window. Choose Done to bring the model back."
-                        return
-                    }
-                    assembly.root.position = Transform(matrix: window).translation
-                }
             } else if hands.ready {
                 Text(hands.gripping ? "Open your hand to release. Press keys with your other hand."
                                     : "Reach to an edge and close your fingers or pinch.")
@@ -296,6 +295,40 @@ struct SpatialWorkspace: View {
             Button(scanning ? "Cancel" : "Done") { Task { await exitSpace() } }
         }
         .padding(20).glassBackgroundEffect().disabled(transitioning)
+    }
+
+    private var roomControls: some View {
+        HStack(spacing: 10) {
+            if isolated == nil {
+                ViewThatFits(in: .horizontal) {
+                    modeButtons.labelStyle(.titleAndIcon)
+                    modeButtons.labelStyle(.titleOnly)
+                    modeButtons.labelStyle(.iconOnly)
+                }
+                Divider().frame(height: 28)
+            }
+            if mode == .operate {
+                playControls
+            } else {
+                Button("Actual Size", systemImage: "ruler") {
+                    assembly.root.scale = .init(repeating: 1)
+                }
+                .labelStyle(.iconOnly)
+                .help("Show at actual size")
+            }
+            Button("Recenter", systemImage: "scope") {
+                guard let window = assembly.windowRoot.transformMatrix(relativeTo: .immersiveSpace) else {
+                    message = "Couldn’t locate the window. Choose Done to bring the model back."
+                    return
+                }
+                assembly.root.position = Transform(matrix: window).translation
+            }
+            .labelStyle(.iconOnly)
+            .help("Recenter")
+            Button("Done") { Task { await exitSpace() } }
+        }
+        .spatialBar()
+        .disabled(transitioning)
     }
 
     private enum Space: String {
@@ -467,7 +500,7 @@ struct SpatialWorkspace: View {
         HStack(spacing: 8) {
             modeButton(.move, icon: "move.3d")
             modeButton(.operate, icon: "hand.tap")
-            modeButton(.inspect, icon: "square.3.layers.3d")
+            if !inRoom { modeButton(.inspect, icon: "square.3.layers.3d") }
         }
         .fixedSize(horizontal: true, vertical: false)
     }
@@ -494,7 +527,7 @@ struct SpatialWorkspace: View {
     private var roomButton: some View {
         Button("Room", systemImage: "cube") { Task { await enterSpace(.room) } }
             .disabled(spaceBusy || client.snapshot?.hasPreview == false)
-            .help("Drag the model anywhere in your room")
+            .help("Move or try the model anywhere in your room")
             .accessibilityIdentifier("move-in-room")
     }
 
@@ -543,24 +576,29 @@ struct SpatialWorkspace: View {
                     .padding(24)
                 }
         case .operate:
-            if !state.isRunning {
-                if paired { Text("Paused on Mac") }
-                else { Button("Reset", systemImage: "arrow.counterclockwise") { simulator.reset() } }
-            } else if let product = project.product {
-                if !product.audioFeatures.isEmpty {
-                    if call.phase == .idle {
-                        Button("Test Audio", systemImage: "speaker.wave.2") { testingAudio = true }
-                            .labelStyle(.iconOnly)
-                            .help("Test audio")
-                    }
-                } else if !product.features.contains(where: { $0.kind == .key }) {
-                    Text("No controls").foregroundStyle(.secondary)
+            roomButton
+            playControls
+        }
+    }
+
+    @ViewBuilder private var playControls: some View {
+        if !state.isRunning {
+            if paired { Text("Paused on Mac") }
+            else { Button("Reset", systemImage: "arrow.counterclockwise") { simulator.reset() } }
+        } else if let product = project.product {
+            if !product.audioFeatures.isEmpty {
+                if call.phase == .idle {
+                    Button("Test Audio", systemImage: "speaker.wave.2") { testingAudio = true }
+                        .labelStyle(.iconOnly)
+                        .help("Test audio")
                 }
-            } else {
-                Label(state.ledOn ? "LED on" : "LED off", systemImage: state.ledOn ? "lightbulb.fill" : "lightbulb")
-                    .foregroundStyle(state.ledOn ? .yellow : .white)
-                    .frame(width: 108).help("Pinch and hold the button on the board")
+            } else if !product.features.contains(where: { $0.kind == .key }) {
+                Text("No controls").foregroundStyle(.secondary)
             }
+        } else {
+            Label(state.ledOn ? "LED on" : "LED off", systemImage: state.ledOn ? "lightbulb.fill" : "lightbulb")
+                .foregroundStyle(state.ledOn ? .yellow : .white)
+                .frame(width: 108).help("Pinch and hold the button on the board")
         }
     }
 
@@ -586,6 +624,10 @@ struct SpatialWorkspace: View {
         }
         .labelStyle(.iconOnly)
         .help("Browse parts")
+    }
+
+    private func handlePress(_ id: String?) {
+        if let id { press(id) } else { release() }
     }
 
     private func press(_ id: String) {
@@ -619,6 +661,14 @@ struct SpatialWorkspace: View {
         lid = false
         mode = .move
         assembly.reset()
+    }
+
+    private func startCallIfRequested() {
+        // Give the permission prompt or an immediate error its own presentation.
+        guard startAfterDismissal else { return }
+        startAfterDismissal = false
+        guard phase == .active, paired else { return }
+        call.start(on: client)
     }
 
     private func disconnect() {

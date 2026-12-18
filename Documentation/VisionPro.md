@@ -2,7 +2,12 @@
 
 Run the VibeHardwareVision scheme on visionOS 26 or later. The volume supports moving, scaling and inspecting the assembly.
 
-Choose **Move → Room** to move the model outside the window. Look at the model, pinch and drag, then release to leave it there. You can grab it again from a distance or use both hands to resize and rotate it. For a desk, choose **Actual Size** and align the model manually with the surface. **Recenter** brings it back to the window's location while keeping Room open. **Done** restores the original window view. Room placement lasts for the current session.
+Choose **Room** from **Move** or **Try It** to use the model outside the window. Switch between the two modes in Room without losing the model’s position.
+
+- In **Move**, look at the model, pinch and drag, then release to leave it there. Use both hands to resize and rotate it. For a desk, choose **Actual Size** and align the model manually with the surface.
+- In **Try It**, look at a button or key and pinch to press it. Keep pinching to hold it down. Release to let go. Try pressing the button on the Pico Button Light design to light the LED. Switch back to **Move** to reposition the model.
+
+**Recenter** brings the model back to the window’s location while keeping Room open. **Done** restores the original window view. Room placement lasts for the current session.
 
 Choose **Move → Hold** to bring the assembled hardware into reach at its designed size in mixed reality. Grant hand tracking, reach to an edge and close your fingers or pinch. Turn your wrist to rotate the hardware. Open your grip to leave it in place. Use your free index finger to press a switch. **Recenter** brings the hardware back into reach. **Done** returns to the volume.
 
@@ -25,6 +30,10 @@ This works specifically with the Vision Pro marker. The iPhone QR contains a dif
 
 The headset handles WebRTC audio. The Mac negotiates the session with Codex and supplies design state. The headset sends no camera or passthrough images. Audio testing is unavailable during a call. Backgrounding the app or losing the connection ends the call.
 
+Vision Pro needs its own internet connection for voice, even when the design is syncing over the local network. If Codex answers but the audio connection stalls for 15 seconds, the headset makes one fresh attempt. **Cancel** stops both attempts. If the alert mentions the microphone or speaker, check the headset’s audio route and keep the error code for troubleshooting.
+
 ## Headset checks
 
-Verify pairing with two nearby Macs, marker rotation and glare, timeout, denied access, mismatched codes and a live Mac preview. Verify both hands, grip rotation, loss of tracking during a press and app suspension. The simulator can run geometry and input tests without providing live tracking data.
+For voice, verify that denying microphone access shows **Open Settings** after the call sheet closes. With access granted, check for a spoken reply and captions. To test recovery, keep local pairing available while blocking the headset’s internet access, then restore it during the retry. Repeat with **Cancel** and verify the microphone stays off and the design stays paired.
+
+Verify pairing with two nearby Macs, marker rotation and glare, timeout, denied access, mismatched codes and a live Mac preview. Verify both hands, grip rotation, loss of tracking during a press and app suspension. In Room, check local and paired button presses after moving the model beyond the window. Switch to Move or exit Room mid-press and check that the control releases. The simulator can run geometry and input tests without providing live tracking data.

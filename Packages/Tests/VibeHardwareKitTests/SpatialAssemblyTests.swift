@@ -7,6 +7,44 @@ import VibeHardwareSimulator
 
 @MainActor
 struct SpatialAssemblyTests {
+    @Test func roomPlayUsesButtonInsteadOfMovingBoard() throws {
+        let model = SpatialAssembly()
+        let room = Entity()
+        var simulator = PicoSimulator()
+        func render(_ mode: SpatialAssembly.Mode) {
+            model.update(project: .example, state: simulator.state, mode: mode, separation: 0,
+                         showLid: false, selection: nil, isolatedID: nil,
+                         volume: BoundingBox(min: [-0.4, -0.4, -0.4], max: [0.4, 0.4, 0.4]))
+        }
+        render(.move)
+        let windowPose = model.root.transform
+        var placement = windowPose
+        placement.translation = [1.2, 0.8, -1.5]
+        model.enterRoom(room, at: placement)
+        let button = try #require(room.findEntity(named: "button"))
+        let base = try #require(room.findEntity(named: "base"))
+        render(.operate)
+        #expect(!model.root.components.has(ManipulationComponent.self))
+        #expect(!model.root.components.has(CollisionComponent.self))
+        #expect(!base.components.has(InputTargetComponent.self))
+        #expect(button.components.has(InputTargetComponent.self))
+        #expect(button.components.has(CollisionComponent.self))
+        for (index, down) in [true, false].enumerated() {
+            simulator.handle(ControlEvent(deviceID: "vision", controlID: button.name, pressed: down,
+                                          projectRevision: simulator.projectRevision, inputSequence: UInt64(index + 1)))
+            render(.operate)
+            #expect(simulator.state.ledOn == down)
+            #expect(room.findEntity(named: button.name) === button)
+            #expect(model.root.transform == placement)
+        }
+        render(.move)
+        #expect(!button.components.has(InputTargetComponent.self))
+        #expect(model.root.components.has(ManipulationComponent.self))
+        #expect(model.root.transform == placement)
+        model.returnToWindow()
+        #expect(model.root.transform == windowPose)
+    }
+
     @Test func roomDragKeepsWorldPoseAcrossReleaseAndRestoresWindowOnExit() {
         let model = SpatialAssembly()
         let room = Entity()
@@ -150,7 +188,8 @@ struct SpatialAssemblyTests {
         #expect(root.position == .zero)
     }
 
-    @Test func operatingAPanelPreservesTargetsAndUpdatesOutputInPlace() throws {
+    @Test(arguments: [false, true])
+    func operatingAPanelPreservesTargetsAndUpdatesOutputInPlace(inRoom: Bool) throws {
         var project = HardwareProject.example
         project.product = ProductDesign()
         project.product?.connections = [.init(key: "confirm", output: "screen", text: "OK")]
@@ -162,6 +201,9 @@ struct SpatialAssemblyTests {
                          showLid: false, selection: nil, isolatedID: nil)
         }
         render()
+        let room = Entity()
+        if inRoom { model.enterRoom(room, at: Transform(translation: [1, 0.9, -2])) }
+        let placement = model.root.transform
         let key = try #require(model.root.findEntity(named: "cap_confirm"))
         let display = try #require(model.root.findEntity(named: "module_screen"))
         #expect(key.components.has(InputTargetComponent.self))
@@ -174,6 +216,8 @@ struct SpatialAssemblyTests {
             #expect((display.findEntity(named: "OK") != nil) == down)
             #expect((key.position.y < initial.y) == down)
             #expect(model.root.findEntity(named: key.name) === key)
+            #expect(model.root.transform == placement)
+            #expect(model.root.parent === (inRoom ? room : model.windowRoot))
         }
     }
 }

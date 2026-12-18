@@ -1,3 +1,4 @@
+import Combine
 import RealityKit
 import SwiftUI
 import VibeHardwareRenderer
@@ -6,10 +7,33 @@ import VibeHardwareRenderer
 final class RoomPlacement {
     let root = Entity()
     var assembly: SpatialAssembly?
+    var playEnabled = false
+    // Forward both edges, even if a quick pinch begins and ends in one frame.
+    let input = PassthroughSubject<String?, Never>()
 
     func finish() {
+        playEnabled = false
         assembly?.returnToWindow()
         assembly = nil
+    }
+}
+
+struct HardwarePressGesture: ViewModifier {
+    let enabled: Bool
+    let send: (String?) -> Void
+    @Environment(\.scenePhase) private var phase
+    @GestureState private var pressing = false
+
+    func body(content: Content) -> some View {
+        let acceptsInput = enabled && phase == .active
+        content
+            .gesture(DragGesture(minimumDistance: 0).targetedToAnyEntity()
+                .updating($pressing) { _, active, _ in active = true }
+                .onChanged { hit in send(hit.entity.name) }
+                .onEnded { _ in send(nil) }, isEnabled: acceptsInput)
+            // A cancelled gesture resets GestureState without calling onEnded.
+            .onChange(of: pressing) { _, active in if !active { send(nil) } }
+            .onChange(of: acceptsInput) { _, active in if !active && pressing { send(nil) } }
     }
 }
 
@@ -37,6 +61,7 @@ struct VibeHardwareVisionApp: App {
             RealityView { content in
                 content.add(room.root)
             }
+            .modifier(HardwarePressGesture(enabled: room.playEnabled, send: room.input.send))
             .onDisappear { room.finish() }
         }
         .immersionStyle(selection: .constant(.mixed), in: .mixed)
