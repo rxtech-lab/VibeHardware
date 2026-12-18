@@ -14,6 +14,7 @@ Each verified RxLab account can share up to 20 designs. Turso stores one row per
 | `POST /api/waitlist/upload` `{ size }` | Five-minute presigned PUT URL and upload ID. `409 full` at the limit. |
 | `POST /api/waitlist` `{ id, locale }` | Validates and saves the upload. Returns the list and the saved `design`. Retries return the same design. |
 | `GET /api/waitlist/<id>` | Streams the owner's stored ZIP. Other accounts get `404`. |
+| `DELETE /api/waitlist/<id>` | After dashboard confirmation, removes the owner's staging and saved ZIPs, then the design row. Returns `204`, or `404` for missing or unowned designs. |
 
 Status values are `received`, `reviewing`, `accepted`, `building`, `shipped` and `declined`. Staff update a design in Turso:
 
@@ -31,7 +32,7 @@ Run commands from `website/` using the Bun version pinned in `package.json`. For
 | `SITE_URL` | Canonical origin, with no trailing slash |
 | `RXLAB_CLIENT_ID`, `RXLAB_CLIENT_SECRET` | Confidential RxLab OAuth client with `openid read:profile read:email` |
 | `SESSION_SECRET` | Random secret of at least 32 bytes. Rotating it invalidates active sessions. |
-| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | libSQL database URL and a token with read and insert access to `designs` |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | libSQL database URL and a token with read, insert and delete access to `designs` |
 | `S3_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com`, without a bucket name or trailing slash |
 | `S3_REGION`, `S3_BUCKET` | `auto` and the private bucket name |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | R2 Object Read & Write credentials scoped to this bucket |
@@ -42,7 +43,7 @@ Register the exact callback `https://vibehardware.dev/api/auth/callback`. For de
 
 ## Storage
 
-Run `bun run db:migrate` before starting the Worker. It applies `worker/schema.sql`, then each file in `worker/migrations/` that hasn't run yet, to the database in `.env`. A `_migrations` table records which files have run. To migrate production, run `bun --env-file=.env.production scripts/migrate.mjs`. A database created before the dashboard has a `waitlist` table with one design per account. `0001-designs.sql` copies those rows into `designs`. On a newer database, the script skips that copy. Use a private R2 bucket with public access disabled. For a new production bucket, apply the browser upload policy and expire temporary uploads after one day.
+Run `bun run db:migrate` before starting the Worker. It applies `worker/schema.sql`, then each file in `worker/migrations/` that hasn't run yet, to the database in `.env`. A `_migrations` table records which files have run. To migrate production, run `bun --env-file=.env.production scripts/migrate.ts`. A database created before the dashboard has a `waitlist` table with one design per account. `0001-designs.sql` copies those rows into `designs`. On a newer database, the script skips that copy. Use a private R2 bucket with public access disabled. For a new production bucket, apply the browser upload policy and expire temporary uploads after one day.
 
 ```sh
 bunx wrangler r2 bucket cors set vibehardware-designs --file worker/cors.json
@@ -57,12 +58,13 @@ The browser uploads to a five-minute presigned S3 URL under `pending/`. The Work
 
 ```sh
 bun install --frozen-lockfile
+bun run typecheck
 bun test
 WORKERS_CI=1 SITE_URL=https://vibehardware.dev bun run build
 bunx wrangler deploy --dry-run
 ```
 
-`bun run dev` serves `/api/*` too. `app/api/[...path]/route.dev.js` runs the Worker code with settings from `.env`, using the dev server's origin as `SITE_URL`. Until every required setting is filled in, the dashboard lists the missing ones. Register `http://localhost:3000/api/auth/callback` with a development RxLab client, and use development Turso and R2 credentials. The route only exists in `next dev`; builds ignore the `.dev.js` extension.
+`bun run dev` serves `/api/*` too. `app/api/[...path]/route.dev.ts` runs the Worker code with settings from `.env`, using the dev server's origin as `SITE_URL`. Until every required setting is filled in, the dashboard lists the missing ones. Register `http://localhost:3000/api/auth/callback` with a development RxLab client, and use development Turso and R2 credentials. The route only exists in `next dev`; builds ignore the `.dev.ts` extension.
 
 Use `bunx wrangler dev --local --local-protocol https` with a matching `SITE_URL` to run both the exported site and Worker. For frontend-only development, run `bun run dev`.
 

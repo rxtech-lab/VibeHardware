@@ -34,4 +34,6 @@ Configure the following in [Actions settings](https://github.com/rxtech-lab/Vibe
 
 Each Mac release uses a temporary Keychain for the signing identity and notary credentials. The workflow deletes it even after a failed build. The app uses hardened runtime with audio input. It has no iCloud or Associated Domains profile requirement.
 
+If import succeeds but macOS finds no valid signing identity, the script retries with the matching Developer ID intermediate from the selected Xcode installation. It still requires one valid fingerprint in the temporary Keychain. If validation fails, check the issuer and dates in the log and confirm that `xcode-select -p` points to the full Xcode installation. For a missing or ambiguous identity, export only the specified Developer ID Application certificate and its private key as an encrypted P12, then update `BUILD_CERTIFICATE_BASE64` and `P12_PASSWORD` together.
+
 The dedicated Sparkle key uses Keychain account `com.rxlab.VibeHardware`. Check the public key with Sparkle's `generate_keys --account com.rxlab.VibeHardware -p` before replacing a secret. Keep a secured backup. Existing installations trust that key, so follow [Sparkle's key rotation procedure](https://sparkle-project.org/documentation/#rotating-signing-keys) before changing it. The release script uses the Sparkle tools from the pinned Swift package.

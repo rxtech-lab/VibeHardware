@@ -1,0 +1,122 @@
+.delivery {
+  width: min(89%, 1420px);
+  margin-inline: auto;
+  padding-block: clamp(60px, 7vw, 120px);
+  display: grid;
+  grid-template-columns: 46% 51%;
+  gap: 3%;
+  align-items: center;
+  border-bottom: 1px solid #deded8;
+}
+
+.copy { container-type: inline-size; }
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 14px var(--mono);
+  color: #565751;
+  margin-bottom: 1.5em;
+}
+
+.label svg { color: var(--accent); }
+
+.copy h2 {
+  margin: 0 0 0 -.05em;
+  font-size: 11.2cqw;
+  font-weight: 650;
+  line-height: 1.04;
+  letter-spacing: -.06em;
+}
+
+.copy h2 span { display: block; text-wrap: balance; }
+
+.copy:lang(zh) h2, .copy:lang(ja) h2 {
+  font-size: 10cqw;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+
+.copy p {
+  margin: 1.4em 0;
+  max-width: 41ch;
+  color: #595b55;
+  font-size: clamp(16px, 3.6cqw, 21px);
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+
+.copy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 32px;
+  background: var(--ink);
+  color: white;
+  font-size: 15px;
+  font-weight: 580;
+}
+
+.copy a svg { color: #ff8752; }
+.copy a:hover { background: #393a36; }
+
+.parcel {
+  position: relative;
+  isolation: isolate;
+}
+
+.parcel::before {
+  content: "";
+  position: absolute;
+  inset: -6% 0;
+  z-index: -1;
+  background: radial-gradient(#c6c6bd 1px, transparent 1.2px) center / 20px 20px;
+  mask-image: radial-gradient(ellipse, black 44%, transparent 72%);
+}
+
+.parcel img { display: block; width: 100%; height: auto; }
+
+@media (max-width: 800px) {
+  .delivery {
+    max-width: 520px;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+.parcel canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 6% 94%, transparent);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.track[data-animated] {
+  overflow: clip;
+}
+
+.track[data-animated]::after {
+  content: "";
+  display: block;
+  height: 210svh;
+}
+
+.track[data-animated] .delivery {
+  position: sticky;
+  min-height: 100svh;
+  padding-block: clamp(24px, 5svh, 60px);
+}
+
+.track[data-animated] .parcel {
+  width: min(100%, 104svh);
+  justify-self: center;
+}
+
+.track[data-animated] .parcel img { visibility: hidden; }
+.track[data-animated] .parcel canvas { visibility: visible; }

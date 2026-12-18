@@ -51,6 +51,7 @@ jobs:
         with:
           bun-version-file: website/package.json
       - run: bun install --frozen-lockfile
+      - run: bun run typecheck
       - run: bun run build
       - run: bun --bun playwright install --with-deps --only-shell chromium
       - name: Test the production site in Chromium
@@ -63,7 +64,12 @@ jobs:
       - name: Verify the Cloudflare static export
         run: |
           WORKERS_CI=1 bun run build
-          test -s out/index.html
+          for locale in en zh-CN zh-TW ja; do
+            page="${locale}"
+            if [ "$locale" = en ]; then page=index; fi
+            grep -Fq "property=\"og:image\" content=\"https://vibehardware.dev/og/$locale.png\"" "out/$page.html"
+            grep -Fq 'rel="canonical" href="https://vibehardware.dev' "out/$page.html"
+          done
 
   test:
     needs: [apple, web]
