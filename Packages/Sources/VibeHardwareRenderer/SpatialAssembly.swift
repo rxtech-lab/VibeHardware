@@ -2,8 +2,8 @@
 import RealityKit
 import VibeHardwareCore
 
-/// The volume owns the outer transform. Firmware updates only touch the
-/// circuit underneath it, so pressing a switch never resets the user's pose.
+/// The same assembly moves between the window and the mixed immersive space.
+/// Firmware updates only touch the circuit underneath it.
 @MainActor
 public final class SpatialAssembly {
     public enum Mode: String, CaseIterable {
@@ -12,7 +12,9 @@ public final class SpatialAssembly {
         case inspect = "Parts"
     }
 
+    public let windowRoot = Entity()
     public let root = Entity()
+    private var windowPose: Transform?
     private let scene = CircuitScene()
     private var previous: HardwareProject?
     private var lastMode: Mode?
@@ -24,19 +26,39 @@ public final class SpatialAssembly {
     private var localBounds = BoundingBox.empty
 
     public init() {
+        windowRoot.addChild(root)
         root.addChild(scene.root)
     }
 
-    public func reset(actualSize: Bool = false) {
-        root.transform = Transform(scale: .init(repeating: actualSize ? 1 : fittedScale),
-                                   rotation: simd_quatf(angle: .pi / 3, axis: [1,0,0]),
-                                   translation: .zero)
+    public func enterRoom(_ room: Entity, at pose: Transform) {
+        guard windowPose == nil else { return }
+        windowPose = root.transform
+        room.addChild(root)
+        root.transform = pose
     }
 
-    /// The root is centered on the visible parts and is a direct child of the scene.
+    public func returnToWindow() {
+        guard let windowPose else { return }
+        windowRoot.addChild(root)
+        root.transform = windowPose
+        self.windowPose = nil
+        constrainPosition()
+    }
+
+    public func reset(actualSize: Bool = false) {
+        let pose = Transform(scale: .init(repeating: actualSize ? 1 : fittedScale),
+                             rotation: simd_quatf(angle: .pi / 3, axis: [1,0,0]),
+                             translation: .zero)
+        // A new design may arrive while the user is positioning it in the room.
+        // Fit the window for their return without moving the hardware in space.
+        if windowPose != nil { windowPose = pose }
+        else { root.transform = pose }
+    }
+
+    /// The root is centered on the visible parts.
     /// Keep the rotated assembly inside the volume, centering any oversized axis.
     public func constrainPosition() {
-        guard let volumeSize, !localBounds.isEmpty else { return }
+        guard windowPose == nil, let volumeSize, !localBounds.isEmpty else { return }
         var pose = root.transform
         pose.translation = .zero
         let size = localBounds.transformed(by: pose.matrix).extents

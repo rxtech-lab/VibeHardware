@@ -7,6 +7,62 @@ import VibeHardwareSimulator
 
 @MainActor
 struct SpatialAssemblyTests {
+    @Test func roomDragKeepsWorldPoseAcrossReleaseAndRestoresWindowOnExit() {
+        let model = SpatialAssembly()
+        let room = Entity()
+        func render(_ width: Float) {
+            let half = Point3(repeating: width / 2)
+            model.update(project: .example, state: .init(), mode: .move, separation: 0,
+                         showLid: false, selection: nil, isolatedID: nil,
+                         volume: BoundingBox(min: -half, max: half))
+        }
+        render(1)
+        let root = model.root
+        root.position = [0.08, 0.04, -0.02]
+        let original = root.transform
+        var world = original
+        world.translation = [0.8, 1.2, -1.4]
+        model.enterRoom(room, at: world)
+        #expect(root.parent === room)
+        #expect(model.windowRoot.children.isEmpty)
+        #expect(root.transform == world)
+        #expect(root.components[ManipulationComponent.self]?.releaseBehavior == .stay)
+        for point: Point3 in [[-2, 0.74, -3], [1.3, 1.5, 0.6]] {
+            root.position = point
+            model.constrainPosition()
+            render(0.85)
+            #expect(root.position == point)
+            #expect(root.components.has(InputTargetComponent.self))
+        }
+        model.returnToWindow()
+        model.returnToWindow()
+        #expect(room.children.isEmpty)
+        #expect(root.parent === model.windowRoot)
+        #expect(root.transform == original)
+        root.position = [2, 2, 2]
+        model.constrainPosition()
+        #expect(root.position.max() < 0.425)
+    }
+
+    @Test func roomPlacementSurvivesRefitAndReturnsToResizedWindow() {
+        let model = SpatialAssembly()
+        let room = Entity()
+        func render(_ id: String?) {
+            model.update(project: .example, state: .init(), mode: .move, separation: 0,
+                         showLid: false, selection: nil, isolatedID: id,
+                         volume: BoundingBox(min: [-0.4,-0.4,-0.4], max: [0.4,0.4,0.4]))
+        }
+        render("base")
+        let placement = Transform(translation: [1.6, 0.8, -2])
+        model.enterRoom(room, at: placement)
+        model.reset()
+        render(nil)
+        #expect(model.root.transform == placement)
+        model.returnToWindow()
+        #expect(model.root.position == .zero)
+        #expect(model.root.scale.x > 4)
+    }
+
     @Test func dragStopsAtVolumeEdgesAndCanMoveAgainAfterRelease() {
         let model = SpatialAssembly()
         let volume = BoundingBox(min: [-0.4, -0.35, -0.3], max: [0.4, 0.35, 0.3])

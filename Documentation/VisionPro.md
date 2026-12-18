@@ -1,8 +1,12 @@
 # Vision Pro
 
-Run the VibeHardwareVision scheme on visionOS 26 or later. The volume supports moving, scaling and inspecting the assembly. Choose **Move → Hold** to bring the assembled hardware into reach at its designed size in mixed reality. Grant hand tracking, reach to an edge and close your fingers or pinch. Turn your wrist to rotate the hardware. Open your grip to leave it in place. Use your free index finger to press a switch. **Recenter** brings the hardware back into reach. **Done** returns to the volume.
+Run the VibeHardwareVision scheme on visionOS 26 or later. The volume supports moving, scaling and inspecting the assembly.
 
-The bar above the model shows the design name and call controls. Use the lower bar to switch between **Move**, **Try It** and **Parts**. Choose **…** for **Actual Size**, **Reset View** or **How to Use**. In **Parts**, the list opens the part browser and the slider separates the layers.
+Choose **Move → Room** to move the model outside the window. Look at the model, pinch and drag, then release to leave it there. You can grab it again from a distance or use both hands to resize and rotate it. For a desk, choose **Actual Size** and align the model manually with the surface. **Recenter** brings it back to the window's location while keeping Room open. **Done** restores the original window view. Room placement lasts for the current session.
+
+Choose **Move → Hold** to bring the assembled hardware into reach at its designed size in mixed reality. Grant hand tracking, reach to an edge and close your fingers or pinch. Turn your wrist to rotate the hardware. Open your grip to leave it in place. Use your free index finger to press a switch. **Recenter** brings the hardware back into reach. **Done** returns to the volume.
+
+The bar above the model shows the design name and call controls. Use the lower bar to switch between **Move**, **Try It** and **Parts**. Choose **…** for **Actual Size**, **Reset View** or **How to Use**. In **Try It**, hold a key to see its name. On audio designs, the speaker button opens **Test Audio** when there’s no call in progress. In **Parts**, use the list button to browse parts and the sliders button to separate layers or show the cover.
 
 ## Pair with Mac
 

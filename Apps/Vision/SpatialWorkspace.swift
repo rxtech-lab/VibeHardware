@@ -9,6 +9,11 @@ import VibeHardwareSimulator
 struct SpatialWorkspace: View {
     let hands: HandSession
     let scanner: PairingScanner
+    let room: RoomPlacement
+    private var inRoom: Bool { room.assembly === assembly }
+    private var spaceBusy: Bool {
+        transitioning || hands.owner != nil || scanner.owner != nil || room.assembly != nil
+    }
     private var scanning: Bool { scanner.owner == workspaceID }
     @State private var requestScan = false
     @State private var pairingCode: String?
@@ -28,6 +33,7 @@ struct SpatialWorkspace: View {
     @State private var simulator = PicoSimulator()
     @State private var assembly = SpatialAssembly()
     @State private var mode = SpatialAssembly.Mode.move
+    @State private var showingLayers = false
     @State private var separation: Float = 0
     @State private var lid = false
     @State private var isolated: String?
@@ -60,8 +66,21 @@ struct SpatialWorkspace: View {
                       attachmentAnchor: .scene(.top)) { header }
             .ornament(visibility: hideControls ? .hidden : .visible,
                       attachmentAnchor: .scene(.bottom)) {
-                if scanning || holding { spaceControls }
+                if scanning || holding || inRoom { spaceControls }
                 else { controls }
+            }
+            // Keep feedback on the toolbar's plane so depth changes can't move it over the buttons.
+            .ornament(visibility: hideControls || holding || held == nil ? .hidden : .visible,
+                      attachmentAnchor: .scene(.bottom), contentAlignment: .bottom) {
+                if let held, project.product != nil, let name = project.partName(held) {
+                    Text(name)
+                        .font(.headline)
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .spatialBar()
+                        .padding(.bottom, 54)
+                        .allowsHitTesting(false)
+                }
             }
             .modifier(LiveCallFeedback(call: call))
             .sheet(isPresented: $showingCall) {
@@ -74,8 +93,9 @@ struct SpatialWorkspace: View {
                 NavigationStack {
                     List {
                         Label("Pinch to move the model. Use both hands to resize it.", systemImage: "move.3d")
+                        Label("Choose Room to drag the model beyond the window. Release to leave it in place.", systemImage: "cube")
                         Label("In Try It, pinch and hold a button to press it.", systemImage: "hand.tap")
-                        Label("In Parts, separate the layers with the slider and select a part to inspect it.", systemImage: "square.3.layers.3d")
+                        Label("In Parts, open Layer Controls to separate layers. Select a part to inspect it.", systemImage: "square.3.layers.3d")
                         Label("Choose Hold to pick up the hardware at actual size.", systemImage: "hand.raised")
                     }
                     .navigationTitle("Workspace Controls")
@@ -86,7 +106,7 @@ struct SpatialWorkspace: View {
             .sheet(isPresented: $browsing, onDismiss: {
                 if requestScan {
                     requestScan = false
-                    Task { await enterSpace(scan: true) }
+                    Task { await enterSpace(.scan) }
                 }
             }) {
                 DesignPicker(library: library, choose: choose, open: open) { requestScan = true }
@@ -137,6 +157,7 @@ struct SpatialWorkspace: View {
             }
             .onChange(of: mode) { _, new in
                 release()
+                if new != .inspect { showingLayers = false }
                 if new == .operate { lid = false; separation = 0 }
             }
             .onChange(of: phase) { _, phase in
@@ -147,7 +168,7 @@ struct SpatialWorkspace: View {
             .onDisappear {
                 call.end()
                 release()
-                if holding || scanning { Task { await exitSpace() } }
+                if holding || scanning || inRoom { Task { await exitSpace() } }
             }
             .sensoryFeedback(.selection, trigger: mode)
             .sensoryFeedback(.impact(weight: .light), trigger: held)
@@ -185,7 +206,7 @@ struct SpatialWorkspace: View {
             }
             .onChange(of: client.status) { _, _ in if !connecting { pairingCode = nil } }
             .onChange(of: client.snapshot?.hasPreview) { _, available in
-                if holding && available != true { Task { await exitSpace() } }
+                if (holding || inRoom) && available != true { Task { await exitSpace() } }
             }
             .sensoryFeedback(.impact(weight: .medium), trigger: hands.gripping)
     }
@@ -202,7 +223,7 @@ struct SpatialWorkspace: View {
         } else {
             GeometryReader3D { geometry in
                 RealityView { [assembly] content in
-                    content.add(assembly.root)
+                    content.add(assembly.windowRoot)
                     _ = content.subscribe(to: ManipulationEvents.DidUpdateTransform.self, on: assembly.root) {
                         [weak assembly] _ in assembly?.constrainPosition()
                     }
@@ -251,6 +272,21 @@ struct SpatialWorkspace: View {
                 } else {
                     Label("Move the frame over the marker on your Mac.", systemImage: "viewfinder")
                 }
+            } else if inRoom {
+                Text("Pinch and drag anywhere. Release to place.")
+                    .frame(maxWidth: 320)
+                Button("Actual Size", systemImage: "ruler") {
+                    assembly.root.scale = .init(repeating: 1)
+                }
+                .labelStyle(.iconOnly)
+                .help("Show at actual size")
+                Button("Recenter") {
+                    guard let window = assembly.windowRoot.transformMatrix(relativeTo: .immersiveSpace) else {
+                        message = "Couldn’t locate the window. Choose Done to bring the model back."
+                        return
+                    }
+                    assembly.root.position = Transform(matrix: window).translation
+                }
             } else if hands.ready {
                 Text(hands.gripping ? "Open your hand to release. Press keys with your other hand."
                                     : "Reach to an edge and close your fingers or pinch.")
@@ -262,42 +298,72 @@ struct SpatialWorkspace: View {
         .padding(20).glassBackgroundEffect().disabled(transitioning)
     }
 
-    private func enterSpace(scan: Bool) async {
-        guard !transitioning, scanner.owner == nil, hands.owner == nil else { return }
-        guard WorldTrackingProvider.isSupported,
-              scan ? ImageTrackingProvider.isSupported : HandTrackingProvider.isSupported else {
-            message = scan ? "Live marker scanning requires Apple Vision Pro with world sensing."
-                           : "Hold requires Apple Vision Pro with hand tracking."
+    private enum Space: String {
+        case scan = "scan-mac"
+        case hold = "hold-hardware"
+        case room = "room-hardware"
+    }
+
+    private func enterSpace(_ space: Space) async {
+        guard !spaceBusy else { return }
+        if space == .scan && !(WorldTrackingProvider.isSupported && ImageTrackingProvider.isSupported) {
+            message = "Live marker scanning requires Apple Vision Pro with world sensing."
+            return
+        }
+        if space == .hold && !(WorldTrackingProvider.isSupported && HandTrackingProvider.isSupported) {
+            message = "Hold requires Apple Vision Pro with hand tracking."
             return
         }
         transitioning = true
         defer { transitioning = false }
         release()
-        if scan {
+        switch space {
+        case .scan:
             scanner.error = nil
             scanner.comparison = nil
             scanner.payload = nil
             scanner.owner = workspaceID
-        } else {
+        case .hold:
             hands.error = nil
             hands.model.render(project: project, state: state)
             hands.owner = workspaceID
+        case .room:
+            room.assembly = assembly
         }
-        let result = await openSpace(id: scan ? "scan-mac" : "hold-hardware")
+        let result = await openSpace(id: space.rawValue)
         switch result {
-        case .opened: return
+        case .opened:
+            guard space == .room else { return }
+            // Keep the original window visible until both coordinate spaces are ready.
+            for _ in 0..<60 {
+                guard inRoom else { return }
+                if let pose = assembly.root.transformMatrix(relativeTo: .immersiveSpace) {
+                    assembly.enterRoom(room.root, at: Transform(matrix: pose))
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(33))
+            }
+            guard inRoom else { return }
+            await dismissSpace()
+            message = "Couldn’t locate the model in your room. Try Room again."
         case .userCancelled: break
         default: message = "Couldn’t open mixed reality. Close any other immersive space and try again."
         }
-        if scan { scanner.owner = nil } else { hands.owner = nil }
+        switch space {
+        case .scan: scanner.owner = nil
+        case .hold: hands.owner = nil
+        case .room: room.finish()
+        }
     }
 
     private func exitSpace() async {
-        guard holding || scanning else { return }
+        guard holding || scanning || inRoom else { return }
         transitioning = true
         release()
         if holding { hands.release() }
+        if inRoom { assembly.returnToWindow() }
         await dismissSpace()
+        if inRoom { room.finish() }
         transitioning = false
     }
 
@@ -353,15 +419,31 @@ struct SpatialWorkspace: View {
     private var controls: some View {
         HStack(spacing: 10) {
             if isolated != nil {
-                Button("Full Assembly", systemImage: "square.3.layers.3d") { isolated = nil; mode = .inspect }
+                ViewThatFits(in: .horizontal) {
+                    assemblyButtons.labelStyle(.titleAndIcon)
+                    assemblyButtons.labelStyle(.iconOnly)
+                }
             } else {
-                HStack(spacing: 4) {
-                    modeButton(.move, icon: "move.3d")
-                    modeButton(.operate, icon: "hand.tap")
-                    modeButton(.inspect, icon: "square.3.layers.3d")
+                // Switch the entire group together before any label has to wrap.
+                ViewThatFits(in: .horizontal) {
+                    modeButtons.labelStyle(.titleAndIcon)
+                    modeButtons.labelStyle(.titleOnly)
+                    modeButtons.labelStyle(.iconOnly)
+                    Menu {
+                        Picker("Mode", selection: $mode) {
+                            ForEach(SpatialAssembly.Mode.allCases, id: \.self) { option in
+                                Text(option.rawValue).tag(option)
+                            }
+                        }
+                    } label: {
+                        Label(mode.rawValue, systemImage: "chevron.up.chevron.down")
+                            .lineLimit(1)
+                    }
+                    .help("Switch mode")
                 }
                 Divider().frame(height: 28)
                 modeControls
+                    .fixedSize(horizontal: mode != .move, vertical: false)
             }
             Menu {
                 Button("Actual Size", systemImage: "ruler") { assembly.reset(actualSize: true) }
@@ -381,6 +463,15 @@ struct SpatialWorkspace: View {
         .disabled(opening || connecting)
     }
 
+    private var modeButtons: some View {
+        HStack(spacing: 8) {
+            modeButton(.move, icon: "move.3d")
+            modeButton(.operate, icon: "hand.tap")
+            modeButton(.inspect, icon: "square.3.layers.3d")
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
     private func modeButton(_ option: SpatialAssembly.Mode, icon: String) -> some View {
         let active = option == mode
         return Button {
@@ -388,46 +479,80 @@ struct SpatialWorkspace: View {
         } label: {
             Label(option.rawValue, systemImage: icon)
                 .font(.headline)
+                .lineLimit(1)
                 .padding(.horizontal, 16)
-                .frame(minHeight: 50)
+                .frame(minWidth: 50, minHeight: 50)
                 .foregroundStyle(active ? Color.spatialInk : .white)
                 .background(active ? Color.white : .clear, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .help(option.rawValue)
         .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private var roomButton: some View {
+        Button("Room", systemImage: "cube") { Task { await enterSpace(.room) } }
+            .disabled(spaceBusy || client.snapshot?.hasPreview == false)
+            .help("Drag the model anywhere in your room")
+            .accessibilityIdentifier("move-in-room")
+    }
+
+    private var assemblyButtons: some View {
+        HStack(spacing: 10) {
+            Button("Full Assembly", systemImage: "square.3.layers.3d") { isolated = nil; mode = .inspect }
+                .help("Full assembly")
+            roomButton
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var placementButtons: some View {
+        HStack(spacing: 10) {
+            roomButton
+            Button("Hold", systemImage: "hand.raised") { Task { await enterSpace(.hold) } }
+                .disabled(spaceBusy || client.snapshot?.hasPreview == false)
+                .help("Grab the hardware at actual size")
+        }
+        .fixedSize(horizontal: true, vertical: false)
     }
 
     @ViewBuilder private var modeControls: some View {
         switch mode {
         case .move:
-            Button("Hold", systemImage: "hand.raised") { Task { await enterSpace(scan: false) } }
-                .disabled(transitioning || hands.owner != nil || scanner.owner != nil || client.snapshot?.hasPreview == false)
-                .help("Grab the hardware at actual size")
+            ViewThatFits(in: .horizontal) {
+                placementButtons.labelStyle(.titleAndIcon)
+                placementButtons.labelStyle(.iconOnly)
+            }
         case .inspect:
             partMenu
-            Slider(value: $separation, in: 0...1) { Text("Separate layers") }
-                .frame(width: 144)
-                .tint(.spatialMint)
-                .help("Separate layers")
-            Text(separation, format: .percent.precision(.fractionLength(0)))
-                .monospacedDigit().font(.subheadline).frame(width: 52)
-            if project.product == nil && project.component("lid") != nil {
-                Toggle("Cover", systemImage: "square.on.square", isOn: $lid)
-                    .toggleStyle(.button).labelStyle(.iconOnly).help("Show cover")
-            }
+            Button("Layer Controls", systemImage: "slider.horizontal.3") { showingLayers = true }
+                .labelStyle(.iconOnly)
+                .help("Layer controls")
+                .popover(isPresented: $showingLayers) {
+                    VStack(spacing: 16) {
+                        LabeledContent("Separate layers", value: separation, format: .percent.precision(.fractionLength(0)))
+                            .monospacedDigit()
+                        Slider(value: $separation, in: 0...1) { Text("Separate layers") }
+                            .tint(.spatialMint)
+                        if project.product == nil && project.component("lid") != nil {
+                            Toggle("Show cover", isOn: $lid)
+                        }
+                    }
+                    .frame(width: 300)
+                    .padding(24)
+                }
         case .operate:
             if !state.isRunning {
                 if paired { Text("Paused on Mac") }
                 else { Button("Reset", systemImage: "arrow.counterclockwise") { simulator.reset() } }
             } else if let product = project.product {
-                if product.features.contains(where: { $0.kind == .key }) {
-                    Text(held.flatMap { project.partName($0) } ?? "Hold a key")
-                        .lineLimit(1).frame(maxWidth: 165)
-                }
                 if !product.audioFeatures.isEmpty {
-                    Button("Test Audio", systemImage: "speaker.wave.2") { testingAudio = true }
-                        .disabled(call.phase != .idle)
+                    if call.phase == .idle {
+                        Button("Test Audio", systemImage: "speaker.wave.2") { testingAudio = true }
+                            .labelStyle(.iconOnly)
+                            .help("Test audio")
+                    }
                 } else if !product.features.contains(where: { $0.kind == .key }) {
                     Text("No controls").foregroundStyle(.secondary)
                 }
@@ -489,6 +614,7 @@ struct SpatialWorkspace: View {
         isolated = nil
         selected = nil
         testingAudio = false
+        showingLayers = false
         separation = 0
         lid = false
         mode = .move
