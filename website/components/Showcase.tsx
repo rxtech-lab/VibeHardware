@@ -1,5 +1,7 @@
 import type { Locale } from "../app/locales";
 import { repositoryUrl, translations } from "../app/locales";
+import { TrackedLink } from "./Analytics";
+import MacDownload from "./MacDownload";
 import styles from "./Showcase.module.css";
 
 const copy = {
@@ -41,10 +43,13 @@ export default function Showcase({ locale }: { locale: Locale }) {
         <div className={styles.copy}>
           <h2 id="showcase-title">{t.design}<br />{t.test}</h2>
           <p>{t.detail}</p>
-          <a className={styles.github} href={repositoryUrl}>
-            <img src="/github.svg" width="21" height="21" alt="" />
-            {translations[locale].view}
-          </a>
+          <div className={styles.actions}>
+            <MacDownload label={translations[locale].download} placement="showcase" className={styles.download} />
+            <TrackedLink destination="github" placement="showcase" className={styles.github} href={repositoryUrl}>
+              <img src="/github.svg" width="21" height="21" alt="" />
+              {translations[locale].view}
+            </TrackedLink>
+          </div>
         </div>
         <div className={styles.devices}>
           <img className={styles.mac} src="/studio/mac.webp" loading="lazy"

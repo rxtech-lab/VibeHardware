@@ -41,6 +41,23 @@ Run commands from `website/` using the Bun version pinned in `package.json`. For
 
 Register the exact callback `https://vibehardware.dev/api/auth/callback`. For development, use a separate registration with a callback matching the local HTTPS origin. The sign-in flow uses PKCE and an encrypted ten-minute state cookie. Sessions last 24 hours. The Worker discards the RxLab access token after reading the profile.
 
+## Google Analytics
+
+Set `NEXT_PUBLIC_GA_MEASUREMENT_ID` to the GA4 web stream ID (`G-…`) in the **production build environment** and rebuild the site. The static export embeds this public ID. Adding it to Worker runtime secrets won't enable tracking. Leave it empty for local and preview builds.
+
+Each localized page uses the [Google tag's automatic page view](https://developers.google.com/analytics/devguides/collection/ga4/views). The tag receives the page and referrer URLs without query strings or fragments. Custom events omit emails, design names, IDs and file contents.
+
+| Event | When it fires |
+| --- | --- |
+| `section_view` | Half the showcase or delivery heading becomes visible, once per section per page load |
+| `cta_click` | A visitor follows a dashboard, sign-in or project GitHub link |
+| `panel_open` | A visitor opens the editor, model importer or film |
+| `model_import`, `film_complete` | A model opens successfully or the film ends |
+| `design_upload_open`, `design_view` | The dashboard opens the upload dialog or a design, including the preview after submission |
+| `design_submitted`, `design_deleted` | The API confirms a save or deletion |
+
+Check GA4 Realtime after deployment. For breakdowns, register `site_locale`, `section_name`, `destination`, `placement` and `panel` as event-scoped custom dimensions. To test locally, set `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-TEST123456` for both `bun run build` and `bun --bun playwright test tests/analytics.spec.ts`. Start the built site with `bun run start` before running the tests. The analytics tests intercept the Google script.
+
 ## Storage
 
 Run `bun run db:migrate` before starting the Worker. It applies `worker/schema.sql`, then each file in `worker/migrations/` that hasn't run yet, to the database in `.env`. A `_migrations` table records which files have run. To migrate production, run `bun --env-file=.env.production scripts/migrate.ts`. A database created before the dashboard has a `waitlist` table with one design per account. `0001-designs.sql` copies those rows into `designs`. On a newer database, the script skips that copy. Use a private R2 bucket with public access disabled. For a new production bucket, apply the browser upload policy and expire temporary uploads after one day.

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Captions, CaptionsOff, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { languages } from "../app/locales";
 import { renderFilm } from "./renderFilm";
+import { trackEvent } from "./Analytics";
 import styles from "./Film.module.css";
 
 const labels = {
@@ -104,6 +105,7 @@ export default function Film({ locale }: { locale: Locale }) {
         onError={e => { if (e.currentTarget.error) setStatus("error"); }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onEnded={() => trackEvent("film_complete")}
         onTimeUpdate={e => setTime(e.currentTarget.currentTime)}
         onVolumeChange={e => setVolume(e.currentTarget.muted ? 0 : e.currentTarget.volume)}>
         {Object.entries(languages).map(([code, name]) => (

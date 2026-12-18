@@ -2,6 +2,7 @@ import { ArrowUpRight, Truck } from "lucide-react";
 import { dashboardRoute, type Locale } from "../app/locales";
 import { waitlistCopy } from "./waitlistCopy";
 import DeliveryStage from "./DeliveryStage";
+import { TrackedLink } from "./Analytics";
 import styles from "./Delivery.module.css";
 
 const copy = {
@@ -36,9 +37,9 @@ export default function Delivery({ locale }: { locale: Locale }) {
         <div className={styles.label}><Truck size={20} aria-hidden="true" />{waitlist.title}</div>
         <h2 id="delivery-title">{t.design} <span>{t.deliver}</span></h2>
         <p>{t.detail}</p>
-        <a href={dashboardRoute(locale)}>
+        <TrackedLink destination="dashboard" placement="delivery" href={dashboardRoute(locale)}>
           {waitlist.join}<ArrowUpRight size={18} aria-hidden="true" />
-        </a>
+        </TrackedLink>
       </div>
     </DeliveryStage>
   );

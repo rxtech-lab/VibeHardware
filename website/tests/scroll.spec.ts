@@ -1,6 +1,38 @@
 import { expect, test } from "@playwright/test";
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  test(`section transitions reverse with scroll at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const hero = page.locator("main section").first();
+    const showcase = page.locator('[aria-labelledby="showcase-title"]');
+    const parcel = page.locator('[aria-labelledby="delivery-title"] canvas').locator("..");
+    // Use layout dimensions so scaling the section doesn't change the scroll target.
+    const scroll = (fraction: number) => showcase.evaluate((el: HTMLElement, progress) => {
+      window.scrollTo(0, el.offsetTop - innerHeight + progress * (innerHeight + el.offsetHeight));
+    }, fraction);
+    const width = () => showcase.evaluate(el => el.getBoundingClientRect().width);
+    await scroll(.2);
+    await expect.poll(() => hero.evaluate(el => Number(getComputedStyle(el).opacity))).toBeLessThan(1);
+    await expect.poll(width).toBeLessThan(viewport.width);
+    const entering = await width();
+    await scroll(.5);
+    await expect.poll(width).toBe(viewport.width);
+    await scroll(.8);
+    await expect.poll(width).toBeLessThan(viewport.width);
+    await scroll(1);
+    await expect(parcel).toHaveCSS("opacity", "1");
+    await scroll(.2);
+    await expect(parcel).toHaveCSS("opacity", "0");
+    await expect.poll(width).toBeCloseTo(entering, 1);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(hero).toHaveCSS("opacity", "1");
+    await expect(showcase).toHaveCSS("transform", "none");
+    await expect(parcel).toHaveCSS("opacity", "1");
+  });
+
   test(`showcase and delivery follow scroll in both directions at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "no-preference" });

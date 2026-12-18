@@ -120,3 +120,27 @@
 
 .track[data-animated] .parcel img { visibility: hidden; }
 .track[data-animated] .parcel canvas { visibility: visible; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Use each row's entry so the parcel follows the copy on phones. */
+    .copy, .parcel {
+      animation: rise auto cubic-bezier(.2,.65,.3,1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    .copy:focus-within { animation: none; }
+    .parcel {
+      animation-name: unpack;
+      animation-range: entry 0% entry 95%;
+    }
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(40px); }
+}
+
+@keyframes unpack {
+  from { opacity: 0; transform: translateY(12%) scale(.88); }
+}

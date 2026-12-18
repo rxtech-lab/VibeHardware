@@ -6,6 +6,7 @@ import type { Submission } from "../lib/types";
 import { useRef, useState } from "react";
 import { ArrowRight, FileBox, FolderOpen, LoaderCircle, LockKeyhole, Upload, X } from "lucide-react";
 import { api } from "../lib/api";
+import { trackEvent } from "./Analytics";
 import { droppedFiles, prepareDesign } from "../lib/design";
 import { format, waitlistCopy } from "./waitlistCopy";
 import styles from "./Waitlist.module.css";
@@ -62,6 +63,7 @@ export default function DesignUpload({ locale, limit = 20, onSaved, onBusy, onSi
       const saved = await api("waitlist", { id: ticket.id, locale });
       if (!saved) return onSignedOut?.();
       setDesign(null);
+      trackEvent("design_submitted");
       onSaved(saved);
     } catch (e) {
       const reason = e instanceof Error ? e.message : "";
