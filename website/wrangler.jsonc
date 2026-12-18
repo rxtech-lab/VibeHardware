@@ -12,7 +12,8 @@
   "vars": {
     "SITE_URL": "https://vibehardware.dev",
     "S3_BUCKET": "vibehardware-designs",
-    "S3_REGION": "auto"
+    "S3_REGION": "auto",
+    "FLOWCY_URL": "https://flowcy.dev"
   },
   "secrets": {
     "required": [
@@ -23,7 +24,8 @@
       "TURSO_AUTH_TOKEN",
       "S3_ENDPOINT",
       "S3_ACCESS_KEY_ID",
-      "S3_SECRET_ACCESS_KEY"
+      "S3_SECRET_ACCESS_KEY",
+      "FLOWCY_EMAIL_TOKEN"
     ]
   },
   "assets": {

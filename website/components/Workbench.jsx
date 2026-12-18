@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowDown, ArrowUp, ArrowUpRight, Box, ChevronDown, Globe, Play, SlidersHorizontal, X } from "lucide-react";
-import { languages, repositoryUrl, route } from "../app/locales";
+import { dashboardRoute, languages, repositoryUrl, route } from "../app/locales";
 import { parts } from "./parts";
 import Film from "./Film";
 import Inspector from "./Inspector";
@@ -12,7 +12,6 @@ import { waitlistCopy } from "./waitlistCopy";
 import styles from "./Workbench.module.css";
 
 const ModelViewer = dynamic(() => import("./ModelViewer"));
-const Waitlist = dynamic(() => import("./Waitlist"));
 const initialScreen = { technology: "oled", type: "wave", color: "#85ffca" };
 const layerSteps = { face: 1, board: 2, tray: 3 };
 const defaultParts = [2, 2, 17, 12];
@@ -62,8 +61,6 @@ export default function Workbench({ locale, copy, children }) {
   const { track, stage, step, goTo } = useLayers(copy.steps.length);
   const dialog = useRef(null);
   const [panel, setPanel] = useState(null);
-  const [result, setResult] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
   const waitlist = waitlistCopy[locale];
   const [selected, setSelected] = useState(2);
   const [colors, setColors] = useState({});
@@ -77,15 +74,11 @@ export default function Workbench({ locale, copy, children }) {
     dialog.current.showModal();
   }
 
+  // Older links and emails used `/?waitlist=open`. Designs now live on the dashboard.
   useEffect(() => {
-    const url = new URL(location.href);
-    const status = url.searchParams.get("waitlist");
-    if (!["open", "auth-error", "email-error"].includes(status)) return;
-    url.searchParams.delete("waitlist");
-    history.replaceState(history.state, "", url);
-    setResult(status);
-    open("waitlist");
-  }, []);
+    const status = new URLSearchParams(location.search).get("waitlist");
+    if (status) location.replace(dashboardRoute(locale) + "?waitlist=" + encodeURIComponent(status));
+  }, [locale]);
 
   function customize(id) {
     setSelected(id);
@@ -112,9 +105,9 @@ export default function Workbench({ locale, copy, children }) {
               <button className={styles.import} aria-label={copy.upload} data-testid="import-model" onClick={() => open("model")}>
                 <Box size={17} /> <span>{copy.upload}</span>
               </button>
-              <button className={styles.waitlist} aria-label={waitlist.trigger} onClick={() => open("waitlist")}>
+              <a className={styles.waitlist} aria-label={waitlist.trigger} href={dashboardRoute(locale)}>
                 <span>{waitlist.trigger}</span><span>{waitlist.short}</span><ArrowUpRight size={16} />
-              </button>
+              </a>
             </header>
             <section className={styles.hero}>
               <div className={styles.intro}>
@@ -157,13 +150,12 @@ export default function Workbench({ locale, copy, children }) {
         <button onClick={() => goTo(0)}>{copy.top} <ArrowUp size={15} /></button>
       </footer>
       <dialog ref={dialog} className={styles.dialog} data-panel={panel} aria-labelledby="panel-title"
-        onCancel={e => { if (submitting) e.preventDefault(); }}
-        onClose={() => { setPanel(null); setResult(null); }} onClick={e => {
-          if (!submitting && e.target === e.currentTarget) dialog.current.close();
+        onClose={() => setPanel(null)} onClick={e => {
+          if (e.target === e.currentTarget) dialog.current.close();
         }}>
         <header>
-          <h2 id="panel-title">{{ editor: copy.editor, model: copy.upload, film: copy.demoTitle, waitlist: waitlist.title }[panel]}</h2>
-          <button disabled={submitting} aria-label={copy.close} onClick={() => dialog.current.close()}><X size={19} /></button>
+          <h2 id="panel-title">{{ editor: copy.editor, model: copy.upload, film: copy.demoTitle }[panel]}</h2>
+          <button aria-label={copy.close} onClick={() => dialog.current.close()}><X size={19} /></button>
         </header>
         {panel === "editor" && (
           <div className={styles.editor}>
@@ -177,7 +169,6 @@ export default function Workbench({ locale, copy, children }) {
         )}
         {panel === "model" && <ModelViewer locale={locale} />}
         {panel === "film" && <Film locale={locale} />}
-        {panel === "waitlist" && <Waitlist locale={locale} result={result} onBusy={setSubmitting} />}
       </dialog>
     </>
   );

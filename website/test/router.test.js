@@ -22,9 +22,11 @@ test("only static pages and assets fall through to ASSETS, preserving its cache 
   await api("/api/unknown", 404);
 });
 
-test("anonymous visitors must sign in to view, upload, or submit a design", async () => {
+test("anonymous visitors must sign in to list, open, upload, or submit a design", async () => {
   await api("/api/waitlist", 401);
   await api("/api/waitlist", 401, { headers: { Cookie: "__Host-vh-session=invalid" } });
+  await api("/api/waitlist/" + crypto.randomUUID(), 401);
+  await api("/api/waitlist/not-a-design", 404);
   for (const path of ["/api/waitlist/upload", "/api/waitlist"]) {
     await api(path, 401, { method: "POST", headers: json, body: "{}" });
   }

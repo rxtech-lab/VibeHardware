@@ -142,12 +142,27 @@ function select(source, strict) {
   return { name, selected };
 }
 
-export function validateDesign(bytes) {
+/**
+ * Validate a stored upload and decode it for display. Returns the package name,
+ * the project title, parts, wires, firmware and each custom USDZ model's bytes.
+ */
+export function openDesign(bytes) {
   const archive = entries(bytes, "upload");
   const { name, selected } = select(archive, true);
   for (const key of Object.keys(selected)) selected[key] = selected[key].read();
   check(inspect(selected).length === archive.size);
-  return name;
+  const json = key => JSON.parse(utf8.decode(selected[key]));
+  const { components, wires, models = {} } = json("circuit.json");
+  return {
+    name, title: json("project.json").name, components, wires,
+    firmware: utf8.decode(selected["firmware/main.vh"]),
+    models: Object.fromEntries(Object.entries(models).map(([id, model]) =>
+      [id, { ...model, bytes: selected[`models/vh-${id}.usdz`] }])),
+  };
+}
+
+export function validateDesign(bytes) {
+  return openDesign(bytes).name;
 }
 
 export async function prepareDesign(files) {
