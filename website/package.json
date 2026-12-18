@@ -9,6 +9,7 @@
     "prebuild": "bun scripts/assets.mjs",
     "build": "bun --bun next build",
     "start": "bun --bun next start",
+    "db:migrate": "bun scripts/migrate.mjs",
     "pretest": "bun test",
     "test": "bun --bun playwright test"
   },

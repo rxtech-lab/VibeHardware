@@ -112,7 +112,7 @@ export default function Dashboard({ locale }) {
               <p>{t.unavailable}</p>
               {setup && (
                 <p className={styles.setup}>
-                  Local API isn’t configured. Add {setup.join(", ")} to <code>website/.dev.vars</code>, then reload.
+                  Local API isn’t configured. Add {setup.join(", ")} to <code>website/.env</code>, then reload.
                 </p>
               )}
               <button className={panel.primary} onClick={() => { setError(null); load(); }}>{t.retry}</button>

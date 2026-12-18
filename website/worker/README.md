@@ -24,7 +24,7 @@ UPDATE designs SET status = 'accepted', status_note = 'Ready for the first batch
 
 ## Environment
 
-Run commands from `website/` using the Bun version pinned in `package.json`. Keep credentials in Cloudflare Worker secrets in production and in a gitignored `.dev.vars` for local development. Use separate development credentials and storage. The static export contains no runtime secrets.
+Run commands from `website/` using the Bun version pinned in `package.json`. For local development, copy `.env.example` to `.env` and fill it in. `.env` is gitignored. Both `next dev` and `wrangler dev` read it. Don't also keep a `.dev.vars`: when one exists, Wrangler ignores `.env`. In production, keep credentials in Cloudflare Worker secrets. To upload them from a production env file, run `bunx wrangler secret bulk .env.production`. Use separate development credentials and storage. The static export contains no runtime secrets.
 
 | Setting | Value |
 | --- | --- |
@@ -42,12 +42,14 @@ Register the exact callback `https://vibehardware.dev/api/auth/callback`. For de
 
 ## Storage
 
-Apply `worker/schema.sql` to the waitlist database before starting the Worker. A database created before the dashboard has a `waitlist` table with one design per account. Apply `worker/schema.sql`, then `worker/migrations/0001-designs.sql`, to copy those rows into `designs`. The migration can be run more than once. Use a private R2 bucket with public access disabled. For a new production bucket, apply the browser upload policy and expire temporary uploads after one day.
+Run `bun run db:migrate` before starting the Worker. It applies `worker/schema.sql`, then each file in `worker/migrations/` that hasn't run yet, to the database in `.env`. A `_migrations` table records which files have run. To migrate production, run `bun --env-file=.env.production scripts/migrate.mjs`. A database created before the dashboard has a `waitlist` table with one design per account. `0001-designs.sql` copies those rows into `designs`. On a newer database, the script skips that copy. Use a private R2 bucket with public access disabled. For a new production bucket, apply the browser upload policy and expire temporary uploads after one day.
 
 ```sh
 bunx wrangler r2 bucket cors set vibehardware-designs --file worker/cors.json
 bunx wrangler r2 bucket lifecycle add vibehardware-designs ExpirePending pending/ --expire-days 1
 ```
+
+To upload from `next dev` at `http://localhost:3000`, apply `worker/cors.dev.json` instead. It also allows the production origin.
 
 The browser uploads to a five-minute presigned S3 URL under `pending/`. The Worker validates the stored archive, copies the checked version to `designs/`, then inserts the design. Use the row's `object_key` to retrieve the ZIP privately. Owners download their own designs through the Worker, so the bucket's CORS policy still only needs `PUT`. If a database outage interrupts the final insert, check for an unreferenced copy before any manual cleanup. Treat submitted firmware and model files as untrusted.
 
@@ -60,7 +62,7 @@ WORKERS_CI=1 SITE_URL=https://vibehardware.dev bun run build
 bunx wrangler deploy --dry-run
 ```
 
-`bun run dev` serves `/api/*` too. `app/api/[...path]/route.dev.js` runs the Worker code with settings from `.dev.vars`, using the dev server's origin as `SITE_URL`. Until every required setting is filled in, the dashboard lists the missing ones. Register `http://localhost:3000/api/auth/callback` with a development RxLab client, and use development Turso and R2 credentials. The route only exists in `next dev`; builds ignore the `.dev.js` extension.
+`bun run dev` serves `/api/*` too. `app/api/[...path]/route.dev.js` runs the Worker code with settings from `.env`, using the dev server's origin as `SITE_URL`. Until every required setting is filled in, the dashboard lists the missing ones. Register `http://localhost:3000/api/auth/callback` with a development RxLab client, and use development Turso and R2 credentials. The route only exists in `next dev`; builds ignore the `.dev.js` extension.
 
 Use `bunx wrangler dev --local --local-protocol https` with a matching `SITE_URL` to run both the exported site and Worker. For frontend-only development, run `bun run dev`.
 
