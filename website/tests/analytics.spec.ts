@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
+import { translations } from "../app/locales";
 
 const id = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
 const enabled = id && /^G-[A-Z0-9]+$/.test(id);
@@ -40,10 +41,13 @@ test("analytics respects the build setting and queues one page view before inter
   await page.keyboard.press("Escape");
   await page.locator("#showcase-title").scrollIntoViewIfNeeded();
   await expect.poll(() => commands(page)).toContainEqual(["event", "section_view", { section_name: "showcase" }]);
-  const github = page.locator('section[aria-labelledby="showcase-title"] a');
-  await github.evaluate(link => link.addEventListener("click", event => event.preventDefault()));
-  await github.click();
-  expect(await commands(page)).toContainEqual(["event", "cta_click", { destination: "github", placement: "showcase" }]);
+  const showcase = page.locator('section[aria-labelledby="showcase-title"]');
+  for (const [destination, name] of [["github", translations.ja.view], ["mac_download", translations.ja.download]]) {
+    const link = showcase.getByRole("link", { name });
+    await link.evaluate(link => link.addEventListener("click", event => event.preventDefault()));
+    await link.click();
+    expect(await commands(page)).toContainEqual(["event", "cta_click", { destination, placement: "showcase" }]);
+  }
 });
 
 test("only saved designs count as submissions and no private design details are queued", async ({ page }) => {

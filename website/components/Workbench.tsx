@@ -10,7 +10,7 @@ import { parts } from "./parts";
 import { trackEvent, TrackedLink } from "./Analytics";
 import Film from "./Film";
 import Inspector from "./Inspector";
-import MacDownload from "./MacDownload";
+import MacDownload, { MacReleaseProvider } from "./MacDownload";
 import VoicePad from "./VoicePad";
 import { waitlistCopy } from "./waitlistCopy";
 import styles from "./Workbench.module.css";
@@ -99,7 +99,7 @@ export default function Workbench({ locale, copy, children }: { locale: Locale; 
   }
 
   return (
-    <>
+    <MacReleaseProvider>
       <main>
         <div ref={track} className={styles.track}>
           <div ref={stage} className={styles.stage}>
@@ -138,7 +138,7 @@ export default function Workbench({ locale, copy, children }: { locale: Locale; 
                     <Play size={16} fill="currentColor" /> {copy.film}
                   </button>
                 </div>
-                <MacDownload label={copy.download} />
+                <MacDownload label={copy.download} placement="hero" className={styles.download} />
               </div>
               <div className={styles.device} title={copy.choose}>
                 <VoicePad {...pad} step={step} scrollDriven onSelect={customize} active={!panel} />
@@ -187,6 +187,6 @@ export default function Workbench({ locale, copy, children }: { locale: Locale; 
         {panel === "model" && <ModelViewer locale={locale} />}
         {panel === "film" && <Film locale={locale} />}
       </dialog>
-    </>
+    </MacReleaseProvider>
   );
 }

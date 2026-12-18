@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { repositoryUrl } from "../app/locales";
 import { TrackedLink } from "./Analytics";
-import styles from "./Workbench.module.css";
 
 const feed = "https://update.vibehardware.dev/appcast.xml";
 const sparkle = "http://www.andymatuschak.org/xml-namespaces/sparkle";
@@ -21,7 +20,9 @@ function readRelease(xml: string) {
   return { version, url };
 }
 
-export default function MacDownload({ label }: { label: string }) {
+const MacRelease = createContext<ReturnType<typeof readRelease>>(null);
+
+export function MacReleaseProvider({ children }: { children: React.ReactNode }) {
   const [release, setRelease] = useState<ReturnType<typeof readRelease>>(null);
 
   useEffect(() => {
@@ -51,8 +52,17 @@ export default function MacDownload({ label }: { label: string }) {
     };
   }, []);
 
+  return <MacRelease value={release}>{children}</MacRelease>;
+}
+
+export default function MacDownload({ label, placement, className }: {
+  label: string;
+  placement: "hero" | "showcase";
+  className: string;
+}) {
+  const release = useContext(MacRelease);
   return (
-    <TrackedLink className={styles.download} destination="mac_download" placement="hero" href={release?.url ?? latest}>
+    <TrackedLink className={className} destination="mac_download" placement={placement} href={release?.url ?? latest}>
       <Download size={17} aria-hidden />
       <span>{label}</span>
       {release && <small>v{release.version}</small>}

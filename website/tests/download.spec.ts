@@ -19,24 +19,33 @@ function appcast(version: string, url = dmg(version)) {
   };
 }
 
-test("the Mac version and DMG update together without a reload", async ({ page }) => {
+test("the hero and showcase share one Mac release check and update together", async ({ page }) => {
   await page.clock.install();
   let release = appcast("2.3.4");
-  await page.route(feed, request => request.fulfill(release));
+  let checks = 0;
+  await page.route(feed, request => {
+    checks++;
+    return request.fulfill(release);
+  });
   await page.goto("/");
-  const link = page.getByRole("link", { name: /Download for macOS/ });
-  await expect(link).toContainText("v2.3.4");
-  await expect(link).toHaveAttribute("href", dmg("2.3.4"));
+  const links = page.getByRole("link", { name: /Download for macOS/ });
+  async function expectRelease(version?: string) {
+    const text = translations.en.download + (version ? "v" + version : "");
+    await expect(links).toHaveText([text, text]);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute("href", version ? dmg(version) : latest);
+    }
+  }
+  await expectRelease("2.3.4");
 
   release = appcast("2.4.0");
   await page.clock.fastForward(60_000);
-  await expect(link).toContainText("v2.4.0");
-  await expect(link).toHaveAttribute("href", dmg("2.4.0"));
+  await expectRelease("2.4.0");
+  expect(checks).toBe(2);
 
   release = appcast("2.5.0", "https://example.org/VibeHardware.dmg");
   await page.clock.fastForward(60_000);
-  await expect(link).toHaveAttribute("href", latest);
-  await expect(link).toHaveText(translations.en.download);
+  await expectRelease();
 });
 
 for (const locale of Object.keys(translations) as Locale[]) {
@@ -46,9 +55,14 @@ for (const locale of Object.keys(translations) as Locale[]) {
     const failed = page.waitForEvent("requestfailed", req => req.url().startsWith(feed.slice(0, -1)));
     await page.goto(route(locale));
     await failed;
-    const link = page.getByRole("link", { name: translations[locale].download, exact: true });
-    await expect(link).toHaveAttribute("href", latest);
-    await expect(link).toBeInViewport({ ratio: 1 });
+    const links = page.getByRole("link", { name: translations[locale].download, exact: true });
+    await expect(links).toHaveCount(2);
+    await expect(links.first()).toHaveAttribute("href", latest);
+    await expect(links.first()).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("navigation", { name: translations[locale].layers })).toBeInViewport({ ratio: 1 });
+    const showcase = page.locator('[aria-labelledby="showcase-title"]').getByRole("link", { name: translations[locale].download });
+    await expect(showcase).toHaveAttribute("href", latest);
+    await showcase.scrollIntoViewIfNeeded();
+    await expect(showcase).toBeInViewport({ ratio: 1 });
   });
 }

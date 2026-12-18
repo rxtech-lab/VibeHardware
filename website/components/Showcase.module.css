@@ -42,21 +42,33 @@
   text-wrap: pretty;
 }
 
-.github {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 28px;
+}
+
+.actions a {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 28px;
-  padding: 0 23px;
+  gap: 8px;
   min-height: 50px;
-  border-radius: 32px;
-  background: var(--paper);
-  color: var(--ink);
   font-size: 15px;
   font-weight: 580;
 }
-.github:hover { background: #e1e1dc; }
-.github:focus-visible { outline-color: var(--accent); }
+.actions a:focus-visible { outline-color: var(--accent); }
+.download {
+  padding: 0 clamp(12px, 4cqw, 22px);
+  border-radius: 32px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.download:hover { background: #e1e1dc; }
+.download small { color: #595b55; font: 500 12px var(--mono); }
+.github img { filter: invert(1); }
+.github:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .devices {
   position: relative;
@@ -108,12 +120,12 @@
     .devices { view-timeline-name: --devices; }
     .copy { view-timeline-name: --copy; }
 
-    .mac, .phone, .copy h2, .copy p, .github {
+    .mac, .phone, .copy h2, .copy p, .actions {
       animation: arrive auto cubic-bezier(.2,.65,.3,1) both;
       animation-timeline: --copy;
       animation-range: entry 0% entry 55%;
     }
-    .copy p, .github { animation-range: entry 24% entry 80%; }
+    .copy p, .actions { animation-range: entry 24% entry 80%; }
     .copy:focus-within > * { animation: none; }
     .mac {
       animation-name: desktop;
