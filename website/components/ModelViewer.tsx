@@ -3,6 +3,7 @@ import type { Locale } from "../app/locales";
 
 import { useEffect, useRef, useState } from "react";
 import { createViewer, disposeModel, parseModel } from "./scene";
+import { trackEvent } from "./Analytics";
 import styles from "./ModelViewer.module.css";
 
 const copy = {
@@ -81,6 +82,7 @@ export default function ModelViewer({ locale }: { locale: Locale }) {
       setIndex(-1);
       setColor("");
       setStatus("");
+      trackEvent("model_import");
     } catch {
       disposeModel(model);
       setStatus("error");

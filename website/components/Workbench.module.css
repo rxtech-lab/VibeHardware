@@ -161,6 +161,21 @@
   @keyframes enter {
     from { opacity: 0; transform: translateY(8px); }
   }
+
+  /* Wait until the enclosure unpins before easing the hero away. */
+  @supports (animation-timeline: view()) {
+    .track { view-timeline-name: --workbench; }
+    .hero {
+      animation: recede auto ease-out both;
+      animation-timeline: --workbench;
+      animation-range: exit 0% exit 75%;
+    }
+    .hero:has(:focus-visible) { animation: none; }
+  }
+}
+
+@keyframes recede {
+  to { opacity: .78; transform: translateY(-2svh) scale(.9); }
 }
 
 @media (max-width: 960px) {

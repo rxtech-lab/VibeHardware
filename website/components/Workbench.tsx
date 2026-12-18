@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { ArrowDown, ArrowUp, ArrowUpRight, Box, ChevronDown, Globe, Play, SlidersHorizontal, X } from "lucide-react";
 import { dashboardRoute, languages, repositoryUrl, route } from "../app/locales";
 import { parts } from "./parts";
+import { trackEvent, TrackedLink } from "./Analytics";
 import Film from "./Film";
 import Inspector from "./Inspector";
 import VoicePad from "./VoicePad";
@@ -82,6 +83,7 @@ export default function Workbench({ locale, copy, children }: { locale: Locale; 
   function open(name: Panel) {
     setPanel(name);
     dialog.current?.showModal();
+    trackEvent("panel_open", { panel: name });
   }
 
   // Older links and emails used `/?waitlist=open`. Designs now live on the dashboard.
@@ -115,9 +117,10 @@ export default function Workbench({ locale, copy, children }: { locale: Locale; 
               <button className={styles.import} aria-label={copy.upload} data-testid="import-model" onClick={() => open("model")}>
                 <Box size={17} /> <span>{copy.upload}</span>
               </button>
-              <a className={styles.waitlist} aria-label={waitlist.trigger} href={dashboardRoute(locale)}>
+              <TrackedLink destination="dashboard" placement="header"
+                className={styles.waitlist} aria-label={waitlist.trigger} href={dashboardRoute(locale)}>
                 <span>{waitlist.trigger}</span><span>{waitlist.short}</span><ArrowUpRight size={16} />
-              </a>
+              </TrackedLink>
             </header>
             <section className={styles.hero}>
               <div className={styles.intro}>
@@ -156,7 +159,9 @@ export default function Workbench({ locale, copy, children }: { locale: Locale; 
       </main>
       <footer className={styles.footer}>
         <span>{copy.rendered} <a href="https://github.com/rxtech-lab/MotionSwift">MotionSwift</a></span>
-        <a href={repositoryUrl}>{copy.view} <ArrowUpRight size={15} /></a>
+        <TrackedLink destination="github" placement="footer" href={repositoryUrl}>
+          {copy.view} <ArrowUpRight size={15} />
+        </TrackedLink>
         <button onClick={() => goTo(0)}>{copy.top} <ArrowUp size={15} /></button>
       </footer>
       <dialog ref={dialog} className={styles.dialog} data-panel={panel} aria-labelledby="panel-title"

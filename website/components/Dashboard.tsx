@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, FileBox, Globe, LoaderCircle, Plus, Trash2, X } from "lucide-react";
 import { dashboardRoute, languages, route, translations } from "../app/locales";
 import { api } from "../lib/api";
+import { trackEvent, TrackedLink } from "./Analytics";
 import DesignUpload from "./DesignUpload";
 import { formatDate, formatSize, StatusBadge } from "./designStatus";
 import { format, waitlistCopy } from "./waitlistCopy";
@@ -73,6 +74,8 @@ export default function Dashboard({ locale }: { locale: Locale }) {
     setError(null);
     setOpen(next);
     if (!dialog.current!.open) dialog.current!.showModal();
+    if (next.kind === "upload") trackEvent("design_upload_open");
+    if (next.kind === "view") trackEvent("design_view");
   }
 
   async function deleteDesign(design: Design) {
@@ -97,6 +100,7 @@ export default function Dashboard({ locale }: { locale: Locale }) {
         ...current, designs: current.designs.filter(item => item.id !== design.id),
       });
       setToast(t.deleted);
+      trackEvent("design_deleted");
     } catch {
       setError("deleteError");
     } finally {
@@ -168,9 +172,10 @@ export default function Dashboard({ locale }: { locale: Locale }) {
                 </div>
                 <h2>{t.intro}</h2>
                 <p>{t.dashboardSignIn}</p>
-                <a className={panel.primary} href={"/api/auth/login?locale=" + locale}>
+                <TrackedLink destination="login" placement="dashboard"
+                  className={panel.primary} href={"/api/auth/login?locale=" + locale}>
                   {t.login}<ArrowRight size={18} />
-                </a>
+                </TrackedLink>
                 <small>{t.terms}</small>
               </div>
             )

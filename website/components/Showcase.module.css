@@ -97,6 +97,14 @@
 /* Separate timelines keep the reveal tied to each row on narrow screens. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    /* Open the dark panel between the two paper sections without moving
+       the layout used by the device and text timelines. */
+    .showcase {
+      animation: expand auto ease-in-out both;
+      animation-timeline: view();
+    }
+    .showcase:has(:focus-visible) { animation: none; }
+
     .devices { view-timeline-name: --devices; }
     .copy { view-timeline-name: --copy; }
 
@@ -120,6 +128,10 @@
   }
 }
 
+@keyframes expand {
+  0%, 100% { transform: scale(.9); border-radius: min(7vw, 64px); }
+  38%, 62% { transform: scale(1); border-radius: 0; }
+}
 @keyframes arrive {
   from { opacity: 0; transform: translateY(32px); }
 }
