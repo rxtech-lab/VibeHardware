@@ -12,6 +12,12 @@ struct Ticket: Codable, Equatable {
     let key: Data
     let expires: Date?
 
+    init(id: UUID, key: Data, expires: Date) {
+        self.id = id
+        self.key = key
+        self.expires = expires
+    }
+
     init(expires: Date?) {
         id = UUID()
         key = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
@@ -71,6 +77,14 @@ public enum LiveRequest: Codable, Equatable, Sendable {
     case frame(jpeg: Data, revision: UInt64)
     case decide(proposal: UUID, apply: Bool)
     case end
+
+    // A headset can negotiate voice and review edits, but never supply an AR feed.
+    func isAllowed(vision: Bool) -> Bool {
+        switch self {
+        case .frame, .sharing: return !vision && isValid
+        case .start, .connected, .decide, .end: return isValid
+        }
+    }
 
     public static let maxFrameBytes = 120 * 1024
 

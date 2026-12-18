@@ -103,7 +103,7 @@ final class LiveCodexSession {
             ],
             [
                 "type": "function", "name": "show_preview", "deferLoading": false,
-                "description": "Show the current interactive 3D design on the Mac and paired iPhone without changing it.",
+                "description": "Show the current interactive 3D design on the Mac and paired device without changing it.",
                 "inputSchema": ["type": "object", "properties": [:], "additionalProperties": false]
             ],
             [

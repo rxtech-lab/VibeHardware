@@ -34,7 +34,7 @@ public final class CircuitScene {
     private(set) var components: [String: Entity] = [:]
     private(set) var wires: [String: ModelEntity] = [:]
     private var paths: [String: [Point3]] = [:]
-    private var sizes: [String: Point3] = [:]
+    private(set) var sizes: [String: Point3] = [:]
     private var wireColors: [String: UInt32] = [:]
     private var surfaces: [String: [(ModelEntity, PartGeometry)]] = [:]
     private var placements: [String: ModelPlacement] = [:]
@@ -186,6 +186,10 @@ public final class CircuitScene {
     /// Frame each visible model's fitted, rotated bounds, including any offsets
     /// outside the original enclosure. Selection brackets do not affect the camera.
     private func updateBounds() {
+        framingBounds = assemblyBounds()
+    }
+
+    func assemblyBounds() -> (min: Point3, max: Point3)? {
         var low = Point3(repeating: .infinity), high = -low
         for (id, entity) in components where entity.isEnabled {
             guard let size = sizes[id] else { continue }
@@ -200,7 +204,7 @@ public final class CircuitScene {
                 high = simd_max(high, point / 1_000 + radius)
             }
         }
-        framingBounds = low.y.isFinite ? (low, high) : nil
+        return low.y.isFinite ? (low, high) : nil
     }
 
     private func remove(_ id: String) {
@@ -364,6 +368,7 @@ public final class CircuitScene {
         return material
     }
 
+    #if !os(visionOS)
     public func controlID(at location: CGPoint, in view: ARView) -> String? {
         guard let id = pick(at: location, in: view) else { return nil }
         if project?.product != nil { return id.hasPrefix("cap_") ? id : nil }
@@ -384,6 +389,8 @@ public final class CircuitScene {
            hypot(centre.x - location.x, centre.y - location.y) <= 22 { return "button" }
         return hit
     }
+
+    #endif
 
     /// Ray in millimetres, in the assembly's local coordinate system.
     func pick(origin: Point3, direction: Point3) -> String? {

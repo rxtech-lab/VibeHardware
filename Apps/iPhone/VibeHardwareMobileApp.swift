@@ -225,7 +225,7 @@ private struct PairingSheet: View {
                 List {
                     Section {
                         Label("Turn on Wi-Fi on both devices.", systemImage: "1.circle.fill")
-                        Label("Choose **Connect iPhone** in VibeHardware on your Mac.", systemImage: "2.circle.fill")
+                        Label("Choose **Connect Device → iPhone** in VibeHardware on your Mac.", systemImage: "2.circle.fill")
                         Label("Scan the code and allow local network access.", systemImage: "3.circle.fill")
                     } header: {
                         VStack(spacing: 16) {

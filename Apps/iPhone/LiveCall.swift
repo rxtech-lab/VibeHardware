@@ -23,6 +23,8 @@ final class LiveCall: ObservableObject {
     @Published private(set) var error: String?
     @Published private(set) var needsMicrophone = false
 
+    // Audio session configuration is shared across all windows on the device.
+    private static weak var owner: LiveCall?
     private weak var client: HardwareClient?
     private var id: UUID?
     private var peer: LiveVoicePeer?
@@ -33,8 +35,11 @@ final class LiveCall: ObservableObject {
 
     func start(on client: HardwareClient) {
         guard phase == .idle, client.connected, client.supportsLive else { return }
-        let call = UUID()
-        id = call
+        guard Self.owner == nil else {
+            error = "End the Codex call in your other window first."
+            return
+        }
+        Self.owner = self
         phase = .connecting
         needsMicrophone = false
         error = nil
@@ -44,6 +49,12 @@ final class LiveCall: ObservableObject {
             guard let self, self.id == incoming else { return }
             self.receive(response, call: incoming)
         }
+        beginAttempt(on: client, retrying: false)
+    }
+
+    private func beginAttempt(on client: HardwareClient, retrying: Bool) {
+        let call = UUID()
+        id = call
         negotiation = Task { [weak self] in
             let granted = await AVAudioApplication.requestRecordPermission()
             guard let self, id == call, !Task.isCancelled else { return }
@@ -66,6 +77,24 @@ final class LiveCall: ObservableObject {
             } onFailure: { [weak self] message in
                 if self?.id == call { self?.end(message) }
             }
+            #if os(visionOS)
+            peer.onInitialTransportFailure = { [weak self] in
+                guard let self, id == call, phase == .connecting else { return }
+                guard client.connected, client.supportsLive else { return end("Your Mac disconnected.") }
+                guard !retrying else {
+                    return end("Vision Pro couldn’t reach Codex for audio. Check the headset’s internet connection and try again.")
+                }
+                // Retire the old ID before sending the new offer. Late answers
+                // and end messages must never affect the replacement call.
+                id = nil
+                timeout?.cancel()
+                negotiation?.cancel()
+                awaitingAnswer = false
+                self.peer = nil
+                client.sendLive(.end, id: call)
+                beginAttempt(on: client, retrying: true)
+            }
+            #endif
             self.peer = peer
             do {
                 let offer = try await peer.makeOffer()
@@ -75,7 +104,7 @@ final class LiveCall: ObservableObject {
                 awaitingAnswer = true
                 client.sendLive(.start(offer: offer, revision: revision), id: call)
             } catch {
-                if id == call { end("Couldn’t start iPhone audio. Try calling again.") }
+                if id == call { end("Couldn’t start call audio. Try calling again.") }
             }
         }
     }
@@ -154,6 +183,7 @@ final class LiveCall: ObservableObject {
         awaitingAnswer = false
         peer?.close()
         peer = nil
+        if Self.owner === self { Self.owner = nil }
         if notify { client?.sendLive(.end, id: id) }
         client?.onLive = nil
         client = nil

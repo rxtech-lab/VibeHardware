@@ -1,3 +1,4 @@
+#if !os(visionOS)
 import SwiftUI
 import RealityKit
 import VibeHardwareCore
@@ -449,4 +450,5 @@ private final class GestureCombiner: NSObject, UIGestureRecognizerDelegate {
         otherGestureRecognizer is UIPinchGestureRecognizer
     }
 }
+#endif
 #endif

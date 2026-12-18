@@ -1,6 +1,9 @@
+#if os(iOS)
 import ARKit
+#endif
 import SwiftUI
 
+#if os(iOS)
 struct LiveCallSheet: View {
     let designing: Bool
     let start: () -> Void
@@ -152,15 +155,22 @@ struct LiveControls: View {
     }
 }
 
+#endif
+
 struct LiveCallFeedback: ViewModifier {
     @ObservedObject var call: LiveCall
 
     func body(content: Content) -> some View {
         content
             .sheet(item: Binding(get: { call.review }, set: { _ in })) { review in
+                #if os(visionOS)
+                SpatialCallReview(call: call, review: review)
+                    .interactiveDismissDisabled()
+                #else
                 LiveReviewSheet(call: call, review: review)
                     .interactiveDismissDisabled()
                     .presentationDetents([.medium, .large])
+                #endif
             }
             .alert("Call ended", isPresented: Binding(
                 get: { call.error != nil }, set: { if !$0 { call.clearError() } }
@@ -180,6 +190,25 @@ struct LiveCallFeedback: ViewModifier {
     }
 }
 
+struct LiveChanges: View {
+    let review: LiveCall.Review
+
+    var body: some View {
+        ForEach(review.changes.indices, id: \.self) { index in
+            let change = review.changes[index]
+            if change.hasPrefix("Replace main.vh\n") {
+                Text("Replace main.vh").font(.headline)
+                Text(verbatim: String(change.dropFirst("Replace main.vh\n".count)))
+                    .font(.system(.footnote, design: .monospaced))
+                    .textSelection(.enabled)
+            } else {
+                Text(verbatim: change)
+            }
+        }
+    }
+}
+
+#if os(iOS)
 private struct LiveReviewSheet: View {
     @ObservedObject var call: LiveCall
     let review: LiveCall.Review
@@ -188,17 +217,7 @@ private struct LiveReviewSheet: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(review.changes.indices, id: \.self) { index in
-                        let change = review.changes[index]
-                        if change.hasPrefix("Replace main.vh\n") {
-                            Text("Replace main.vh").font(.headline)
-                            Text(verbatim: String(change.dropFirst("Replace main.vh\n".count)))
-                                .font(.system(.footnote, design: .monospaced))
-                                .textSelection(.enabled)
-                        } else {
-                            Text(verbatim: change)
-                        }
-                    }
+                    LiveChanges(review: review)
                 } header: {
                     Text("Proposed by Codex")
                 } footer: {
@@ -245,3 +264,4 @@ private struct LiveReviewSheet: View {
         .sensoryFeedback(.impact(weight: .light), trigger: call.deciding)
     }
 }
+#endif
