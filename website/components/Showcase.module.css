@@ -126,7 +126,7 @@
       animation-range: entry 0% entry 55%;
     }
     .copy p, .actions { animation-range: entry 24% entry 80%; }
-    .copy:focus-within > * { animation: none; }
+    .copy:has(:focus-visible) > * { animation: none; }
     .mac {
       animation-name: desktop;
       animation-timeline: --devices;

@@ -41,11 +41,21 @@ test("analytics respects the build setting and queues one page view before inter
   await page.keyboard.press("Escape");
   await page.locator("#showcase-title").scrollIntoViewIfNeeded();
   await expect.poll(() => commands(page)).toContainEqual(["event", "section_view", { section_name: "showcase" }]);
+});
+
+test("both showcase links register the first click while scrolling into view", async ({ page }) => {
+  await page.route("https://www.googletagmanager.com/**", route => route.abort());
+  await page.route("https://update.vibehardware.dev/appcast.xml*", route => route.abort());
+  const ready = page.waitForRequest("https://update.vibehardware.dev/appcast.xml*");
+  await page.goto("/ja");
+  await ready;
+  await page.evaluate(() => {
+    window.gtag = (...args) => (window.dataLayer ??= []).push(args);
+    document.addEventListener("click", event => event.preventDefault());
+  });
   const showcase = page.locator('section[aria-labelledby="showcase-title"]');
-  for (const [destination, name] of [["github", translations.ja.view], ["mac_download", translations.ja.download]]) {
-    const link = showcase.getByRole("link", { name });
-    await link.evaluate(link => link.addEventListener("click", event => event.preventDefault()));
-    await link.click();
+  for (const [destination, name] of [["mac_download", translations.ja.download], ["github", translations.ja.view]]) {
+    await showcase.getByRole("link", { name }).click();
     expect(await commands(page)).toContainEqual(["event", "cta_click", { destination, placement: "showcase" }]);
   }
 });
