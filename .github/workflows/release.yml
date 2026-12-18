@@ -6,6 +6,9 @@ on:
       next_version:
         description: Stable version such as 1.2.3 (blank uses conventional commits)
         type: string
+      release_notes:
+        description: Markdown for Sparkle and GitHub (blank lists changes since the previous version)
+        type: string
       publish:
         description: Publish the verified Mac DMG and signed Sparkle feed on GitHub
         type: boolean
@@ -23,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      previous_tag: ${{ steps.version.outputs.previous_tag }}
     steps:
       - name: Require the upstream main branch
         run: |
@@ -57,12 +61,25 @@ jobs:
     env:
       GIT_LFS_SKIP_SMUDGE: "1"
       RELEASE_TAG: ${{ needs.version.outputs.tag }}
-      SPARKLE_FEED_URL: https://github.com/rxtech-lab/VibeHardware/releases/latest/download/appcast.xml
+      SPARKLE_FEED_URL: https://update.vibehardware.dev/appcast.xml
       SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare release notes
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          PREVIOUS_TAG: ${{ needs.version.outputs.previous_tag }}
+        run: |
+          mkdir -p dist
+          if [[ -n "${RELEASE_NOTES//[[:space:]]/}" ]]; then
+            printf '%s\n' "$RELEASE_NOTES" > dist/VibeHardware.md
+          else
+            git log --no-merges --format='- %s' "${PREVIOUS_TAG:+$PREVIOUS_TAG..}HEAD" > dist/VibeHardware.md
+          fi
+          grep -q '[^[:space:]]' dist/VibeHardware.md
       - name: Import Developer ID and notary credentials into a temporary Keychain
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
@@ -91,6 +108,7 @@ jobs:
           path: |
             dist/VibeHardware.dmg
             dist/appcast.xml
+            dist/VibeHardware.md
           if-no-files-found: error
           retention-days: 1
 
@@ -120,5 +138,13 @@ jobs:
             exit 1
           fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "VibeHardware $TAG" --generate-notes --latest \
+            --title "VibeHardware $TAG" --notes-file release/VibeHardware.md --latest \
             release/VibeHardware.dmg release/appcast.xml
+
+  pages:
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/updates.yml

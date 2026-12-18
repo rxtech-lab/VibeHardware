@@ -53,8 +53,9 @@ targets:
         CFBundleDisplayName: VibeHardware
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        SUFeedURL: $(SPARKLE_FEED_URL)
-        SUPublicEDKey: $(SPARKLE_PUBLIC_ED_KEY)
+        SUEnableAutomaticChecks: true
+        SUFeedURL: https://update.vibehardware.dev/appcast.xml
+        SUPublicEDKey: QNSP2g8DGjk/tEMaaZ/oixkwA21HXrdHIEK/jmDMGlA=
         SURequireSignedFeed: true
         SUVerifyUpdateBeforeExtraction: true
         NSPrincipalClass: NSApplication

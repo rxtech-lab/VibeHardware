@@ -28,8 +28,7 @@ elif [[ $# == 0 ]]; then
     -destination 'generic/platform=macOS' ARCHS=arm64 -archivePath "$work/Mac.xcarchive" \
     -derivedDataPath "$PWD/dist/DerivedData" \
     CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" CODE_SIGN_IDENTITY="$DEVELOPER_ID" \
-    MARKETING_VERSION="${RELEASE_TAG#v}" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
-    SPARKLE_FEED_URL="$SPARKLE_FEED_URL" SPARKLE_PUBLIC_ED_KEY="$SPARKLE_PUBLIC_ED_KEY"
+    MARKETING_VERSION="${RELEASE_TAG#v}" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
   source_app="$work/Mac.xcarchive/Products/Applications/VibeHardware.app"
   identity=(-s "$DEVELOPER_ID" --timestamp)
   entitlements="$work/archived.plist"
@@ -49,6 +48,7 @@ check_info CFBundleShortVersionString "${RELEASE_TAG#v}"
 check_info CFBundleVersion "$GITHUB_RUN_NUMBER"
 check_info SUFeedURL "$SPARKLE_FEED_URL"
 check_info SUPublicEDKey "$SPARKLE_PUBLIC_ED_KEY"
+check_info SUEnableAutomaticChecks true
 check_info SURequireSignedFeed true
 check_info SUVerifyUpdateBeforeExtraction true
 [[ $(lipo -archs "$app/Contents/MacOS/VibeHardware") == arm64 ]] || fail "Expected an arm64 Mac executable"

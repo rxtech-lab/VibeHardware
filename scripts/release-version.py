@@ -44,3 +44,4 @@ if __name__ == "__main__":
     print(f"Selected {tag}")
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
         print(f"tag={tag}", file=output)
+        print(f"previous_tag={last or ''}", file=output)
