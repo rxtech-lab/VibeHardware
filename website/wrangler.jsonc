@@ -1,6 +1,6 @@
 {
   "name": "vibehardware",
-  "main": "./worker/index.js",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-10",
   "ratelimits": [
     {

@@ -35,20 +35,42 @@
 .terms { font-size: 12px; color: #65665f; }
 
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.list button {
-  width: 100%;
+.list li {
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  background: white;
+  border: 1px solid #e4e4de;
+  transition: border-color .15s, box-shadow .15s;
+}
+.list li:hover { border-color: #b9bbb1; box-shadow: 0 6px 24px #1b170f12; }
+.openDesign {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 16px;
   padding: 16px 18px;
   border-radius: 18px;
-  background: white;
-  border: 1px solid #e4e4de;
   text-align: left;
-  transition: border-color .15s, box-shadow .15s;
 }
-.list button:hover { border-color: #b9bbb1; box-shadow: 0 6px 24px #1b170f12; }
+.trash {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-right: 10px;
+  border-radius: 50%; color: #767770;
+}
+.trash:hover, .trash:focus-visible { color: #a42a1d; background: #fff1ed; }
+.confirm { position: relative; padding: 22px; overflow-wrap: anywhere; }
+.confirm small { display: block; margin-top: 5px; color: #65665f; }
+.confirm p { margin: 18px 0 24px; color: #45463f; line-height: 1.5; font-size: 15px; }
+.confirm footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.confirm button {
+  display: flex; align-items: center; gap: 8px; padding: 0 18px; min-height: 44px;
+  border-radius: 30px; font-size: 14px; font-weight: 600; background: #f1f1ee;
+}
+.confirm button:last-child { background: #b42f20; color: white; }
+.confirm button:hover { filter: brightness(.94); }
+.confirm button:disabled { opacity: .4; cursor: wait; }
 .icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: var(--paper); color: #c74815; }
 .summary { display: grid; gap: 3px; min-width: 0; }
 .summary strong { font-size: 16px; font-weight: 620; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -180,10 +202,19 @@
   .header { gap: 12px; }
   .header label span, .header label svg:last-of-type { display: none; }
   .home { padding: 0 12px; font-size: 13px; }
-  .list button { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; padding: 14px; }
-  .list button .badge { grid-column: 2; justify-self: start; }
-  .chevron { grid-row: 1 / span 2; grid-column: 3; }
+  .openDesign { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .openDesign .badge { grid-column: 2; justify-self: start; }
+  .chevron { display: none; }
+  .trash { margin-right: 4px; }
+  .confirm { padding: 16px; }
+  .confirm button { padding: 0 14px; }
   .icon { width: 40px; height: 40px; grid-row: 1 / span 2; }
   .timeline li { font-size: 11px; }
   .share { width: 100%; justify-content: center; }
+  .tabs { gap: 0; width: 100%; }
+  .tabs button { flex: 1; padding: 10px 6px; font-size: 13px; }
+  .toolbar { flex-wrap: nowrap; }
+  .toolbar > * { padding: 10px; gap: 6px; white-space: nowrap; }
+  .toolbar label { min-width: 0; }
+  .toolbar input { min-width: 0; width: 26vw; }
 }

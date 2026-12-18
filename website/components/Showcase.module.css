@@ -1,7 +1,7 @@
 .showcase {
   background: #1b1c1a;
   color: #f7f7f4;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .inner {
@@ -92,6 +92,42 @@
   width: 22%;
   border-radius: 15% / 7%;
   outline: clamp(3px, .4vw, 7px) solid #111;
+}
+
+/* Separate timelines keep the reveal tied to each row on narrow screens. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .devices { view-timeline-name: --devices; }
+    .copy { view-timeline-name: --copy; }
+
+    .mac, .phone, .copy h2, .copy p, .github {
+      animation: arrive auto cubic-bezier(.2,.65,.3,1) both;
+      animation-timeline: --copy;
+      animation-range: entry 0% entry 55%;
+    }
+    .copy p, .github { animation-range: entry 24% entry 80%; }
+    .copy:focus-within > * { animation: none; }
+    .mac {
+      animation-name: desktop;
+      animation-timeline: --devices;
+      animation-range: entry 0% entry 68%;
+    }
+    .phone {
+      animation-name: handset;
+      animation-timeline: --devices;
+      animation-range: entry 26% entry 94%;
+    }
+  }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(32px); }
+}
+@keyframes desktop {
+  from { opacity: 0; transform: translate(-8%, 12%) scale(.92); }
+}
+@keyframes handset {
+  from { opacity: 0; transform: translate(28%, 28%) rotate(5deg) scale(.9); }
 }
 
 @media (max-width: 800px) {

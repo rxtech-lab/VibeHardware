@@ -65,7 +65,7 @@
   }
 }
 
-/* Match the screen's projection in the 840 × 672 design used by social.mjs. */
+/* Match the screen's projection in the 840 × 672 design used by social.ts. */
 .glass {
   position: absolute;
   left: calc(259 / 840 * 100%);
