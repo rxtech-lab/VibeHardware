@@ -53,10 +53,12 @@
 	<string>NSApplication</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Transcribe your instruction on this Mac.</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 	<key>SUFeedURL</key>
-	<string>$(SPARKLE_FEED_URL)</string>
+	<string>https://update.vibehardware.dev/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>$(SPARKLE_PUBLIC_ED_KEY)</string>
+	<string>QNSP2g8DGjk/tEMaaZ/oixkwA21HXrdHIEK/jmDMGlA=</string>
 	<key>SURequireSignedFeed</key>
 	<true/>
 	<key>SUVerifyUpdateBeforeExtraction</key>

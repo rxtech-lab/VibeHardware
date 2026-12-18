@@ -1,0 +1,43 @@
+name: Deploy Sparkle updates
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sparkle-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'rxtech-lab/VibeHardware' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: https://update.vibehardware.dev/appcast.xml
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Stage the latest stable feed or the signed empty feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir site
+          stable=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [[ -n "$stable" ]]; then
+            gh release download --pattern appcast.xml --dir site
+          else
+            cp Resources/Updates/appcast.xml site/
+          fi
+          /usr/bin/python3 scripts/verify-feed.py site/appcast.xml
+          printf '%s\n' update.vibehardware.dev > site/CNAME
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5

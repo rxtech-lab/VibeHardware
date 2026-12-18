@@ -40,7 +40,11 @@ struct VibeHardwareApp: App {
               Data(base64Encoded: key)?.count == 32,
               let feed = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
               let url = URL(string: feed), url.scheme == "https", url.host != nil else { return nil }
-        return SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        if controller.updater.automaticallyChecksForUpdates {
+            controller.updater.checkForUpdatesInBackground()
+        }
+        return controller
         #endif
     }()
 
@@ -58,7 +62,7 @@ struct VibeHardwareApp: App {
             CircuitCommands()
             CommandGroup(after: .appInfo) {
                 if let updates {
-                    CheckForUpdatesButton(controller: updates)
+                    UpdateCommands(controller: updates)
                 }
             }
         }
@@ -69,14 +73,20 @@ struct VibeHardwareApp: App {
     }
 }
 
-private struct CheckForUpdatesButton: View {
+private struct UpdateCommands: View {
     let controller: SPUStandardUpdaterController
     @State private var canCheck = false
+    @State private var automatic = false
 
     var body: some View {
         Button("Check for Updates…") { controller.checkForUpdates(nil) }
             .disabled(!canCheck)
             .onReceive(controller.updater.publisher(for: \.canCheckForUpdates)) { canCheck = $0 }
+        Toggle("Automatically Check for Updates", isOn: Binding(
+            get: { automatic },
+            set: { controller.updater.automaticallyChecksForUpdates = $0 }
+        ))
+        .onReceive(controller.updater.publisher(for: \.automaticallyChecksForUpdates)) { automatic = $0 }
     }
 }
 
