@@ -21,7 +21,7 @@ jobs:
       name: github-pages
       url: https://update.vibehardware.dev/appcast.xml
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Stage the latest stable feed or the signed empty feed
